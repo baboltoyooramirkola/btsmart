@@ -721,14 +721,33 @@ route('GET','/api/gate/exit-page',{roles:['gate','admin']},ctx=>{
   activateDueRemoteOrders();
   const db=store.get(),sql=store.sql,repo=require('../sql-repos');
   const {limit,offset}=require('../order-search').pagination(ctx.query,100,10);
+  // یک اسکن واحد fused بهجای چهار پیمایش کامل قدیمی؛ SQL فقط روی ستونهای واقعی
+  // (status، id) و واکشی صفحه‌ای IN — بدون json_extract روی کل جدول که از اسکن
+  // حافظه کندتر بود. ترتیب rowid هر بخش و ترکیب نهایی ردیفها دقیقاً برابر کد قبلی است.
+  const chunkOf=(arr,size)=>{const out=[];for(let i=0;i<arr.length;i+=size)out.push(arr.slice(i,i+size));return out;};
+  const inFetch=(table,ids)=>{const out=[];for(const part of chunkOf([...ids],400)){const marks=part.map(()=>'?').join(',');for(const r of sql.all(`SELECT payload FROM ${table} WHERE id IN (${marks}) ORDER BY rowid`,part))out.push(JSON.parse(r.payload));}return out;};
   const pickupEnabled=require('../pickup-feature').enabled();
-  const visits=pickupEnabled?new Map(db.visits.filter(v=>v.status==='PICKUP_PRESENT').map(v=>[v.id,v])):null;
-  const active=pickupEnabled?db.orders.filter(o=>o.orderType==='REMOTE'&&o.deliveryMode==='PICKUP'&&o.visitId).map(order=>({order,visit:visits.get(order.visitId)})).filter(x=>x.visit&&x.visit.orderId===x.order.id):[];
-  const activeIds=new Set(active.map(x=>x.order.id)),ordersById=new Map(db.orders.map(o=>[o.id,o]));
-  const regular=sql.all("SELECT id FROM orders WHERE status='SETTLED' AND COALESCE(json_extract(payload,'$.dispatch'),0)=0 ORDER BY rowid DESC").filter(r=>!activeIds.has(r.id)&&!ordersById.get(r.id)?.customerExit).filter(r=>require('../gate-release').ready(ordersById.get(r.id),db)).map(r=>({kind:'regular',id:r.id}));
+  const visits=pickupEnabled?new Map(sql.all("SELECT payload FROM visits WHERE status='PICKUP_PRESENT' ORDER BY rowid").map(r=>{const v=JSON.parse(r.payload);return [v.id,v];})):null;
+  const active=[],exitCandidates=[],releaseById=new Map(),exitIds=new Set(),regularCandidates=[];
+  for(const o of db.orders){
+    if(o.customerExit){exitIds.add(o.id);if(o.customerExit.status==='PENDING')exitCandidates.push(o);}
+    if(o.gateRelease?.required===true)releaseById.set(o.id,o);
+    // معادل دقیق شرط SQL قدیمی: status='SETTLED' AND COALESCE(dispatch,0)=0
+    if(o.status==='SETTLED'&&!o.dispatch)regularCandidates.push(o);
+    if(pickupEnabled&&o.orderType==='REMOTE'&&o.deliveryMode==='PICKUP'&&o.visitId){const v=visits.get(o.visitId);if(v&&v.orderId===o.id)active.push({order:o,visit:v});}
+  }
+  const activeIds=new Set(active.map(x=>x.order.id));
+  const regular=[];
+  for(const o of regularCandidates.reverse()){
+    if(activeIds.has(o.id)||exitIds.has(o.id))continue;
+    const rel=releaseById.get(o.id);
+    if(rel&&!require('../gate-release').ready(rel,db))continue;
+    regular.push({kind:'regular',id:o.id});
+  }
   const pickups=active.filter(({order})=>order.pickupCancellation?.status==='EXIT_APPROVED'||(order.status==='SETTLED'&&order.pickupHandover&&require('../gate-release').ready(order,db))).map(x=>({kind:'pickup',id:x.order.id,...x}));
   const cancelled=sql.all("SELECT id FROM visits WHERE status='CANCELLED_EXIT_PENDING' ORDER BY rowid DESC").map(r=>({kind:'cancelled',id:r.id}));
-  const customerExits=db.orders.filter(o=>require('../sales-exit').customerPending(o,db)).map(o=>({kind:'customer',id:o.id,order:o}));
+  // وضعیت PENDING شرط لازم customerPending است؛ بررسی نهایی همان تابع قدیمی است.
+  const customerExits=exitCandidates.filter(o=>require('../sales-exit').customerPending(o,db)).map(o=>({kind:'customer',id:o.id,order:o}));
   let rows=[...regular,...pickups,...cancelled,...customerExits];
   const id=ctx.query.get('id');if(id)rows=rows.filter(r=>r.id===id);
   const revision=require('node:crypto').createHash('sha256').update(JSON.stringify(rows.map(r=>[r.kind,r.id]))).digest('hex');
@@ -741,14 +760,18 @@ route('GET','/api/gate/exit-page',{roles:['gate','admin']},ctx=>{
   }
   // Keep only references needed by this page. For linked visits preserve the
   // original latest-created tie behaviour and direct-order precedence.
-  for(const order of db.orders){
-    if(wantedOrderIds.has(order.id))orderById.set(order.id,order);
-    if(order.visitId&&wantedVisitIds.has(order.visitId)){const previous=orderByVisit.get(order.visitId);if(!previous||String(order.createdAt||'')>String(previous.createdAt||''))orderByVisit.set(order.visitId,order);}
+  if(wantedOrderIds.size)for(const o of inFetch('orders',wantedOrderIds))orderById.set(o.id,o);
+  // Linked orders by visit are only consulted when a cancelled visit has no
+  // direct orderId; in that rare case reuse the original full scan fallback.
+  if([...wantedVisitIds].some(vid=>!(cancelledVisits.get(vid)?.orderId))){
+    for(const order of db.orders){
+      if(order.visitId&&wantedVisitIds.has(order.visitId)){const previous=orderByVisit.get(order.visitId);if(!previous||String(order.createdAt||'')>String(previous.createdAt||''))orderByVisit.set(order.visitId,order);}
+    }
   }
   for(const r of selected)if(r.kind==='regular')r.order=orderById.get(r.id);
   const index=orderReadIndex(selected.filter(r=>r.kind==='regular').map(r=>r.order));
   const customerIds=new Set(selected.filter(r=>r.kind==='pickup').map(r=>r.order.customerId)),customers=new Map();
-  if(customerIds.size)for(const customer of db.customers)if(customerIds.has(customer.id))customers.set(customer.id,customer);
+  if(customerIds.size)for(const c of inFetch('customers',customerIds))customers.set(c.id,c);
   const project=r=>{
     if(r.kind==='regular')return {kind:r.kind,value:require('../gate-order-view')(enrichOrder(r.order,undefined,index),db)};
     if(r.kind==='pickup')return {kind:r.kind,value:require('../pickup-active-view').pickupActiveView(db,r.order,r.visit,customers)};
