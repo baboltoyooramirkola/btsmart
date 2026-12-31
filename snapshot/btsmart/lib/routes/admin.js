@@ -353,7 +353,12 @@ route('GET', '/api/admin/audit', ADMIN, (ctx) => {
   try { result = repo.auditQuery({ action, entityId, username, entityType, from, to, limit }); }
   catch (err) { if (err.status === 400) fail(400, err.message); throw err; }
   const db=store.get(),activatedAt=db.meta?.businessDayActivatedAt;
-  return { status: 200, body: {...result,audit:result.audit.map(a=>({...a,businessDay:require('../business-day').eventDay(a.createdAt,activatedAt),currentContext:require('../audit-context').auditContext(db,a)}))} };
+  // نگاشت id→row تنبل و یکبار در هر درخواست؛ فقط جدولی که واقعاً لازم شد ساخته
+  // میشود (سفارشها معمولاً، اقلام/کالاها بهندرت) — زمینهٔ هر ردیف O(1).
+  const maps={};
+  const byId=key=>maps[key]??(maps[key]=(()=>{const m=new Map();for(const r of (db[key]||[]))if(!m.has(r.id))m.set(r.id,r);return m;})());
+  const index={get orderItems(){return byId('orderItems');},get orders(){return byId('orders');},get products(){return byId('products');}};
+  return { status: 200, body: {...result,audit:result.audit.map(a=>({...a,businessDay:require('../business-day').eventDay(a.createdAt,activatedAt),currentContext:require('../audit-context').auditContext(db,a,index)}))} };
 });
 
 route('GET', '/api/admin/audit/verify', ADMIN, () => ({ status: 200, body: store.verifyAuditChain() }));

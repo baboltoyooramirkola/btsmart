@@ -34,19 +34,60 @@ function businessDay(value) {
 // The activation instant must be persisted by the caller, not recomputed on
 // restart. Events before that instant retain their former calendar-day bucket.
 // Missing/invalid activation fails closed to the legacy calculation.
+// تجزیهٔ activatedAt با کش تکمدخلی؛ مقدار تقریباً همیشه ثابت است و پارس مکرر
+// آن در حلقههای گزارشگر سنگینی داشت.
+let activationCache = { raw: null, ms: NaN };
+function activationMs(value) {
+  if (value === null || value === undefined || value === '') return NaN;
+  if (activationCache.raw === value) return activationCache.ms;
+  const ms = new Date(value).getTime();
+  activationCache = { raw: value, ms };
+  return ms;
+}
 function eventDay(value, activatedAt) {
   if (value === null || value === undefined || value === '' || activatedAt === null || activatedAt === undefined || activatedAt === '') return localDay(value);
   if (typeof value === 'string' && DATE_ONLY.test(value)) return value;
   const event = new Date(value).getTime();
-  const activation = new Date(activatedAt).getTime();
+  const activation = activationMs(activatedAt);
   if (!Number.isFinite(event) || !Number.isFinite(activation)) return localDay(value);
   return event >= activation ? businessDay(value) : localDay(value);
+}
+const ISO_FAST = /^\d{4}-\d{2}-\d{2}T/;
+// پیش‌محاسبهٔ مرزهای ISO برای آزمون سریع «eventDay(value)===day» با مقایسهٔ
+// رشتهای بهجای ساخت Date برای هر ردیف. خروجی تابع پیشگزاره است یا null وقتی
+// ورودیها استاندارد نیستند (آنگاه caller همان eventDay را صدا میزند).
+// کش تکمدخلی: در یک درخواست day/activatedAt ثابتند و ساختن مکرر پیشگزاره
+// (چهار شیء Date) حذف میشود.
+let windowCache = { key: null, fn: null };
+function eventDayWindow(day, activatedAt) {
+  const key = String(day) + '\0' + String(activatedAt ?? '');
+  if (windowCache.key === key) return windowCache.fn;
+  const fn = buildEventDayWindow(day, activatedAt);
+  windowCache = { key, fn };
+  return fn;
+}
+function buildEventDayWindow(day, activatedAt) {
+  if (!DATE_ONLY.test(day)) return null;
+  if (activatedAt !== null && activatedAt !== undefined && activatedAt !== '' && !(typeof activatedAt === 'string' && ISO_FAST.test(activatedAt))) return null;
+  const [y, m, d] = day.split('-').map(Number);
+  if (![y, m, d].every(Number.isFinite)) return null;
+  const localStart = new Date(y, m - 1, d).toISOString(), localEnd = new Date(y, m - 1, d + 1).toISOString();
+  const bizStart = new Date(y, m - 1, d - 1, 17, 0, 0, 0).toISOString(), bizEnd = new Date(y, m - 1, d, 17, 0, 0, 0).toISOString();
+  const hasAct = !(activatedAt === null || activatedAt === undefined || activatedAt === '');
+  const actIso = hasAct ? new Date(activationMs(activatedAt)).toISOString() : null;
+  return (value) => {
+    const s = String(value ?? '');
+    if (!s) return false;
+    if (!ISO_FAST.test(s)) return eventDay(s, activatedAt) === day;
+    if (!hasAct) return s >= localStart && s < localEnd;
+    return s < actIso ? (s >= localStart && s < localEnd) : (s >= bizStart && s < bizEnd);
+  };
 }
 
 // The date and time of a future appointment are physical calendar time. The
 // choice is classified by when it was made, not by its future occurrence.
 function scheduledDay(value, recordedAt, activatedAt) {
-  const registered = new Date(recordedAt).getTime(), activation = new Date(activatedAt).getTime();
+  const registered = new Date(recordedAt).getTime(), activation = activationMs(activatedAt);
   if (!recordedAt || !activatedAt || !Number.isFinite(registered) || !Number.isFinite(activation) || registered < activation) return localDay(value);
   return businessDay(value);
 }
@@ -70,4 +111,4 @@ function orderScheduledDay(order, activatedAt) {
   }
   return order?.scheduledAt ? scheduledDay(order.scheduledAt, order.scheduleSetAt || order.approvedAt || order.createdAt, activatedAt) : null;
 }
-module.exports = { localDay, localMinute, businessDay, eventDay, scheduledDay, orderScheduledDay, newOrderDueDay };
+module.exports = { localDay, localMinute, businessDay, eventDay, eventDayWindow, scheduledDay, orderScheduledDay, newOrderDueDay };

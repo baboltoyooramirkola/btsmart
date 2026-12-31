@@ -114,6 +114,9 @@ route('GET', '/api/store/orders', { roles: ['store'] }, (ctx) => {
   if(!validDate(from)||!validDate(to)||(from&&to&&from>to))fail(400,'بازه تاریخ معتبر نیست.');
   const scope={today:businessToday(),q,from,to,all:ctx.query.get('view')!=='daily'||ctx.query.get('all')==='1',activatedAt:db.meta?.businessDayActivatedAt};
   const searchValues=q?require('../store-order-search-values').orderSearchValues(db):null;
+  // پیمایش آبجکتهای زنده (بدون parse تازه) سریعترین حالت است؛ فقط فیلترهای
+  // ارزان و دقیق ستونی به SQL منتقل شدهاند که زیرش هست:
+  // (requestedStatus ستون status و order_type ستون واقعیاند)
   const rows = db.orders.filter((o) => o.orderType === 'STORE' && (require('../store-access').admin(ctx.user)?(!ctx.query.get('branchNo')||String(o.branchNo)===ctx.query.get('branchNo')):require('../store-access').owns(ctx.user,o)) && (!requestedKind||storeOrderKind.kind(o)===requestedKind) && (!requestedStatus||o.status===requestedStatus) && require('../store-order-scope').storeOrderScope(o,scope) && (!q||search.matches(q,searchValues(o)))).slice().reverse();
   const revision = require('node:crypto').createHash('sha256').update(JSON.stringify(rows.map(o=>o.id))).digest('hex');
   if(ctx.query.get('revision') && ctx.query.get('revision')!==revision) fail(409,'فهرست تغییر کرده است؛ دوباره آن را دریافت کنید.');
@@ -718,14 +721,33 @@ route('GET','/api/gate/exit-page',{roles:['gate','admin']},ctx=>{
   activateDueRemoteOrders();
   const db=store.get(),sql=store.sql,repo=require('../sql-repos');
   const {limit,offset}=require('../order-search').pagination(ctx.query,100,10);
+  // یک اسکن واحد fused بهجای چهار پیمایش کامل قدیمی؛ SQL فقط روی ستونهای واقعی
+  // (status، id) و واکشی صفحه‌ای IN — بدون json_extract روی کل جدول که از اسکن
+  // حافظه کندتر بود. ترتیب rowid هر بخش و ترکیب نهایی ردیفها دقیقاً برابر کد قبلی است.
+  const chunkOf=(arr,size)=>{const out=[];for(let i=0;i<arr.length;i+=size)out.push(arr.slice(i,i+size));return out;};
+  const inFetch=(table,ids)=>{const out=[];for(const part of chunkOf([...ids],400)){const marks=part.map(()=>'?').join(',');for(const r of sql.all(`SELECT payload FROM ${table} WHERE id IN (${marks}) ORDER BY rowid`,part))out.push(JSON.parse(r.payload));}return out;};
   const pickupEnabled=require('../pickup-feature').enabled();
-  const visits=pickupEnabled?new Map(db.visits.filter(v=>v.status==='PICKUP_PRESENT').map(v=>[v.id,v])):null;
-  const active=pickupEnabled?db.orders.filter(o=>o.orderType==='REMOTE'&&o.deliveryMode==='PICKUP'&&o.visitId).map(order=>({order,visit:visits.get(order.visitId)})).filter(x=>x.visit&&x.visit.orderId===x.order.id):[];
-  const activeIds=new Set(active.map(x=>x.order.id)),ordersById=new Map(db.orders.map(o=>[o.id,o]));
-  const regular=sql.all("SELECT id FROM orders WHERE status='SETTLED' AND COALESCE(json_extract(payload,'$.dispatch'),0)=0 ORDER BY rowid DESC").filter(r=>!activeIds.has(r.id)&&!ordersById.get(r.id)?.customerExit).filter(r=>require('../gate-release').ready(ordersById.get(r.id),db)).map(r=>({kind:'regular',id:r.id}));
+  const visits=pickupEnabled?new Map(sql.all("SELECT payload FROM visits WHERE status='PICKUP_PRESENT' ORDER BY rowid").map(r=>{const v=JSON.parse(r.payload);return [v.id,v];})):null;
+  const active=[],exitCandidates=[],releaseById=new Map(),exitIds=new Set(),regularCandidates=[];
+  for(const o of db.orders){
+    if(o.customerExit){exitIds.add(o.id);if(o.customerExit.status==='PENDING')exitCandidates.push(o);}
+    if(o.gateRelease?.required===true)releaseById.set(o.id,o);
+    // معادل دقیق شرط SQL قدیمی: status='SETTLED' AND COALESCE(dispatch,0)=0
+    if(o.status==='SETTLED'&&!o.dispatch)regularCandidates.push(o);
+    if(pickupEnabled&&o.orderType==='REMOTE'&&o.deliveryMode==='PICKUP'&&o.visitId){const v=visits.get(o.visitId);if(v&&v.orderId===o.id)active.push({order:o,visit:v});}
+  }
+  const activeIds=new Set(active.map(x=>x.order.id));
+  const regular=[];
+  for(const o of regularCandidates.reverse()){
+    if(activeIds.has(o.id)||exitIds.has(o.id))continue;
+    const rel=releaseById.get(o.id);
+    if(rel&&!require('../gate-release').ready(rel,db))continue;
+    regular.push({kind:'regular',id:o.id});
+  }
   const pickups=active.filter(({order})=>order.pickupCancellation?.status==='EXIT_APPROVED'||(order.status==='SETTLED'&&order.pickupHandover&&require('../gate-release').ready(order,db))).map(x=>({kind:'pickup',id:x.order.id,...x}));
   const cancelled=sql.all("SELECT id FROM visits WHERE status='CANCELLED_EXIT_PENDING' ORDER BY rowid DESC").map(r=>({kind:'cancelled',id:r.id}));
-  const customerExits=db.orders.filter(o=>require('../sales-exit').customerPending(o,db)).map(o=>({kind:'customer',id:o.id,order:o}));
+  // وضعیت PENDING شرط لازم customerPending است؛ بررسی نهایی همان تابع قدیمی است.
+  const customerExits=exitCandidates.filter(o=>require('../sales-exit').customerPending(o,db)).map(o=>({kind:'customer',id:o.id,order:o}));
   let rows=[...regular,...pickups,...cancelled,...customerExits];
   const id=ctx.query.get('id');if(id)rows=rows.filter(r=>r.id===id);
   const revision=require('node:crypto').createHash('sha256').update(JSON.stringify(rows.map(r=>[r.kind,r.id]))).digest('hex');
@@ -738,14 +760,18 @@ route('GET','/api/gate/exit-page',{roles:['gate','admin']},ctx=>{
   }
   // Keep only references needed by this page. For linked visits preserve the
   // original latest-created tie behaviour and direct-order precedence.
-  for(const order of db.orders){
-    if(wantedOrderIds.has(order.id))orderById.set(order.id,order);
-    if(order.visitId&&wantedVisitIds.has(order.visitId)){const previous=orderByVisit.get(order.visitId);if(!previous||String(order.createdAt||'')>String(previous.createdAt||''))orderByVisit.set(order.visitId,order);}
+  if(wantedOrderIds.size)for(const o of inFetch('orders',wantedOrderIds))orderById.set(o.id,o);
+  // Linked orders by visit are only consulted when a cancelled visit has no
+  // direct orderId; in that rare case reuse the original full scan fallback.
+  if([...wantedVisitIds].some(vid=>!(cancelledVisits.get(vid)?.orderId))){
+    for(const order of db.orders){
+      if(order.visitId&&wantedVisitIds.has(order.visitId)){const previous=orderByVisit.get(order.visitId);if(!previous||String(order.createdAt||'')>String(previous.createdAt||''))orderByVisit.set(order.visitId,order);}
+    }
   }
   for(const r of selected)if(r.kind==='regular')r.order=orderById.get(r.id);
   const index=orderReadIndex(selected.filter(r=>r.kind==='regular').map(r=>r.order));
   const customerIds=new Set(selected.filter(r=>r.kind==='pickup').map(r=>r.order.customerId)),customers=new Map();
-  if(customerIds.size)for(const customer of db.customers)if(customerIds.has(customer.id))customers.set(customer.id,customer);
+  if(customerIds.size)for(const c of inFetch('customers',customerIds))customers.set(c.id,c);
   const project=r=>{
     if(r.kind==='regular')return {kind:r.kind,value:require('../gate-order-view')(enrichOrder(r.order,undefined,index),db)};
     if(r.kind==='pickup')return {kind:r.kind,value:require('../pickup-active-view').pickupActiveView(db,r.order,r.visit,customers)};
@@ -1132,6 +1158,17 @@ route('POST','/api/warehouse/transport-handovers/:id',{roles:['warehouse'],idemp
 // سفارش‌هایی که وزن نهایی‌شان در انبار ثبت شده (warehouseCompletedAt) و ارجاع‌های انبار به فروش، در یک بازهٔ تاریخ محلی
 function whLocalDay(iso) { return businessDayOf(iso); }
 const WH_DAY = /^\d{4}-\d{2}-\d{2}$/;
+// مرزهای مطلق بازهٔ روز کاری برای پیش‌فیلتر SQL روی warehouseCompletedAt:
+// روز محلی D ⇔ [D 00:00, D+1 00:00) و روز کاری D ⇔ [D-1 17:00, D 17:00) محلی.
+const whBoundary=(day,offsetDays,hour)=>{const [y,m,d]=day.split('-').map(Number);const x=new Date(y,m-1,d+offsetDays);x.setHours(hour,0,0,0);return x.toISOString();};
+// شرط SQL معادل «whLocalDay(ts) در بازهٔ [from,to]» با درنظرگرفتن لحظهٔ فعالسازی روز کاری.
+function whCompletedWindowClause(from,to,activatedAt){
+  const col="json_extract(o.payload,'$.warehouseCompletedAt')";
+  const cutoff=activatedAt&&Number.isFinite(new Date(activatedAt).getTime())?activatedAt:null;
+  if(!cutoff)return{clause:`${col} IS NOT NULL AND ${col} >= ? AND ${col} < ?`,params:[whBoundary(from,0,0),whBoundary(to,1,0)]};
+  return{clause:`${col} IS NOT NULL AND ((${col} < ? AND ${col} >= ? AND ${col} < ?) OR (${col} >= ? AND ${col} >= ? AND ${col} < ?))`,
+    params:[cutoff,whBoundary(from,0,0),whBoundary(to,1,0),cutoff,whBoundary(from,-1,17),whBoundary(to,0,17)]};
+}
 
 // ---------- v37.11.0 — آمار زندهٔ سفارشات ورودی امروز (داشبورد انبار) ----------
 // «ورودی امروز» یعنی سفارشی که امروز وارد صف انبار شده است (زمان فعال‌شدن سفارش زمان‌بندی‌شده
@@ -1202,22 +1239,35 @@ route('GET', '/api/warehouse/history', { roles: ['admin', 'warehouse'] }, (ctx) 
   const onlyType = String(ctx.query.get('orderType') || '').toUpperCase(); // v37.36.0 — سربرگ «سوابق و گزارشات» فروشگاه‌های انبار فقط سفارش‌های فروشگاهی را می‌خواهد
   // The warehouse tabs need only the unfiltered history count, not documents,
   // item details, return events or product summaries. Keep date/type semantics.
+  // شمارش با SQL؛ شرط بازه دقیقاً معادل whLocalDay (روز کاری با لحظهٔ فعالسازی) است.
   if (ctx.query.get('countOnly') === '1' && !q && !onlyOos) {
-    const orders=db.orders.filter(o=>o.warehouseCompletedAt && (!onlyType || String(o.orderType||'')===onlyType) && (()=>{const day=whLocalDay(o.warehouseCompletedAt);return !(day<from||day>to);})()).length;
-    return {status:200,body:{from,to,summary:{orders}}};
+    const win=whCompletedWindowClause(from,to,db.meta?.businessDayActivatedAt);
+    const clauses=[win.clause],cparams=[...win.params];
+    if(onlyType){clauses.push("COALESCE(o.order_type,'') = ?");cparams.push(onlyType);}
+    const count=Number(store.sql.get(`SELECT COUNT(*) AS n FROM orders o WHERE ${clauses.join(' AND ')}`,cparams).n);
+    return {status:200,body:{from,to,summary:{orders:count}}};
   }
   const SRH = require('../store-runs');
   // Build per-request lookups once; preserve original first-match and item order.
   const firstById=rows=>{const map=new Map();for(const row of rows)if(!map.has(row.id))map.set(row.id,row);return map;};
   const customers=firstById(db.customers),users=firstById(db.users),orders=firstById(db.orders),products=firstById(db.products);
-  const groupByOrder=rows=>{const map=new Map();for(const row of rows){const list=map.get(row.orderId)||[];list.push(row);map.set(row.orderId,list);}return map;};
-  const itemsByOrder=groupByOrder(db.orderItems),paymentsByOrder=groupByOrder(db.payments);
+  // پیش‌فیلتر دقیق سفارشها در SQL (پنجرهٔ روز کاری روی warehouseCompletedAt)، سپس
+  // اقلام/پرداختها فقط برای همین سفارشها و حسابرسی مرتبط از SQL. ترتیب rowid ASC
+  // برابر پیمایش db.orders قدیمی است و مرتبسازی نهایی completedAt تغییری نمیکند.
+  const win=whCompletedWindowClause(from,to,db.meta?.businessDayActivatedAt);
+  const completedClauses=[win.clause],completedParams=[...win.params];
+  if(onlyType){completedClauses.push("COALESCE(o.order_type,'') = ?");completedParams.push(onlyType);}
+  const candidates=store.sql.all(`SELECT o.payload FROM orders o WHERE ${completedClauses.join(' AND ')} ORDER BY o.rowid`,completedParams).map(r=>JSON.parse(r.payload));
+  const chunkOf=(arr,size)=>{const out=[];for(let i=0;i<arr.length;i+=size)out.push(arr.slice(i,i+size));return out;};
+  const groupByOrderIds=(table,ids)=>{const map=new Map();for(const part of chunkOf(ids,400)){const marks=part.map(()=>'?').join(',');for(const r of store.sql.all(`SELECT order_id, payload FROM ${table} WHERE order_id IN (${marks}) ORDER BY rowid`,part)){const list=map.get(r.order_id)||[];list.push(JSON.parse(r.payload));map.set(r.order_id,list);}}return map;};
+  const candidateIds=candidates.map(o=>o.id);
+  const itemsByOrder=groupByOrderIds('order_items',candidateIds),paymentsByOrder=groupByOrderIds('payments',candidateIds);
   const lookupProduct=id=>products.get(id);
   const userName = (id) => { const u = users.get(id); return u ? (u.fullName || u.username) : ''; };
   const finalizer = new Map();
-  for (const e of db.audit) if (e.action === 'WAREHOUSE_FINALIZE' && e.entityId) finalizer.set(e.entityId, e.userId);
+  for (const r of store.sql.all("SELECT entity_id, user_id FROM audit WHERE action='WAREHOUSE_FINALIZE' AND entity_id IS NOT NULL AND entity_id <> '' ORDER BY rowid")) finalizer.set(r.entity_id, r.user_id);
   const rows = [];
-  for (const o of db.orders) {
+  for (const o of candidates) {
     if (!o.warehouseCompletedAt) continue;
     if (onlyType && String(o.orderType || '') !== onlyType) continue;
     const day = whLocalDay(o.warehouseCompletedAt);
@@ -1259,8 +1309,14 @@ route('GET', '/api/warehouse/history', { roles: ['admin', 'warehouse'] }, (ctx) 
   }
   const byProduct = [...prod.values()].sort((a, b) => b.deliveredKg - a.deliveredKg);
   // ارجاع‌های انبار به فروش در همین بازه (از تاریخچهٔ ممیزی؛ فقط اقدام کاربران انبار)
+  // ردیفها از SQL با ستون user_id (همیشه همگام با payload) و ترتیب rowid ASC قدیمی.
   const whUsers = new Set(db.users.filter((u) => normalizeRole(u.roleCode) === 'warehouse').map((u) => u.id));
-  const returns = db.audit.filter((e) => e.action === 'RETURN_TO_SALES' && whUsers.has(e.userId))
+  const whReturnRows=[];
+  for(const part of chunkOf([...whUsers],400)){
+    const marks=part.map(()=>'?').join(',');
+    for(const r of store.sql.all(`SELECT payload FROM audit WHERE action='RETURN_TO_SALES' AND user_id IN (${marks}) ORDER BY rowid`,part)) whReturnRows.push(JSON.parse(r.payload));
+  }
+  const returns = whReturnRows.filter((e) => e.action === 'RETURN_TO_SALES' && whUsers.has(e.userId))
     .filter((e) => { const d = whLocalDay(e.createdAt); return d >= from && d <= to; })
     .filter((e) => { if (!onlyType) return true; const o = orders.get(e.entityId); return !!o && String(o.orderType || '') === onlyType; })
     .map((e) => { const o = orders.get(e.entityId); const c = o && customers.get(o.customerId);

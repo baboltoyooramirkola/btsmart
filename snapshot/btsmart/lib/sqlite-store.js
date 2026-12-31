@@ -382,6 +382,9 @@ function dataVersion() {
   if (!conn) init();
   return Number(prepare('PRAGMA data_version').get().data_version);
 }
+// نسخه‌ای که آخرین load() درون حافظه از آن خوانده شده؛ برای مسیرهای سریع
+// (مثل activateDueRemoteOrders) تا فقط وقتی نمای حافظه بهروز است کوتاه ببندند.
+function loadedVersion() { return lastVersion; }
 function queryCount() { return queryCounter; }
 function setLiveHook(hook) { liveHook = hook; }
 function isReady() { return conn !== null; }
@@ -565,7 +568,12 @@ function restoreSnapshot(file) {
 }
 function close() {
   upsertStatements.clear();
-  if (conn) { try { conn.close(); } catch { /* ignore */ } conn = null; }
+  if (conn) {
+    // نگهداشت خروج: بهروزرسانی آمار برنامهریز کوئری و برگرداندن کامل WAL به فایل.
+    try { conn.exec('PRAGMA optimize;'); } catch { /* اختیاری */ }
+    try { conn.exec('PRAGMA wal_checkpoint(TRUNCATE);'); } catch { /* اختیاری */ }
+    try { conn.close(); } catch { /* ignore */ } conn = null;
+  }
   state.clear();
   liveHook = null;
   lastVersion = null;
@@ -574,7 +582,7 @@ function close() {
 module.exports = {
   init, load, save, isEmpty, readLegacyJson, archiveLegacyJson,
   query, tables, stats, stockDocumentNumbers, vacuumInto, validateSnapshot, restoreSnapshot, close, dbFile,
-  all, get, run, put, del, putMeta, delMeta, putCounter, delCounter, putSetting, delSetting, dataVersion, refreshIfChanged, invalidate, queryCount, writeStats, setLiveHook, isReady, specFor, specForSafe,
+  all, get, run, put, del, putMeta, delMeta, putCounter, delCounter, putSetting, delSetting, dataVersion, loadedVersion, refreshIfChanged, invalidate, queryCount, writeStats, setLiveHook, isReady, specFor, specForSafe,
   beginWriteBatch, cancelWriteBatch, flushWriteBatch, performanceStats,
   DB_BASENAME, SQL_SCHEMA_VERSION, TABLES,
 };

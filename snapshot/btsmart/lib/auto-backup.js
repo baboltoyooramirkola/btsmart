@@ -87,6 +87,8 @@ function runDue(now=Date.now()) {
     const stamp=new Date(now).toISOString().replace(/[-:]/g,'').slice(0,15);
     const name=`baboltoyor-auto-${stamp}-${crypto.randomBytes(6).toString('hex')}.db`;
     temp=path.join(state.directory,`.baboltoyor-auto-${crypto.randomBytes(16).toString('hex')}.tmp`);
+    // نگهداشت آمار برنامهریز کوئری پیش از هر پشتیبان؛ خرابی آن نباید پشتیبان را متوقف کند.
+    try { store.sql.run('ANALYZE'); } catch(e) { log.warn('auto-backup','analyze failed',{error:e.message}); }
     // VACUUM INTO accepts an empty existing file; create it privately before SQLite writes.
     fs.closeSync(fs.openSync(temp,'wx',0o600));
     store.sql.vacuumInto(temp);

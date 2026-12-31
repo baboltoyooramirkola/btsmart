@@ -480,14 +480,39 @@ route('GET', '/api/visits', { roles: ['admin', 'gate', 'sales', 'warehouse'] }, 
       order: order ? { id: order.id, orderNo: order.orderNo || '—', status: order.status, createdAt:order.createdAt, scheduledAt:order.scheduledAt||null, scheduledBusinessDay:require('../business-day').orderScheduledDay(order,db.meta?.businessDayActivatedAt), gateExitAvailable } : null,
     };
   };
-  let rows = repo.repos.visits.all().reverse();
-  if (roleOf(ctx.user) === 'sales') rows = rows.filter((v) => ['WAITING_SALES', 'ORDERED'].includes(v.status));
+  // پیش‌فیلتر دقیق در SQL با ستونهای واقعی (نقش فروش/وضعیت/شناسه) و ترتیب rowid DESC
+  // برابر reverse() قدیمی؛ فیلترهای جستجو و بازهٔ روز کاری همان زنجیرهٔ قبلی در حافظه.
+  // در مسیر پیشفرض (بدون جستجو و بدون view=daily) فقط صفحهٔ درخواستی از SQL خوانده
+  // و تجزیه میشود؛ شمار کل با COUNT. اگر لایهٔ SQL در دسترس نباشد (harness آزمون)،
+  // مسیر قدیمی حافظه حفظ میشود.
+  const roleCode = roleOf(ctx.user);
   const status = ctx.query?.get('status'), id = ctx.query?.get('id');
-  if (status) rows = rows.filter(v => v.status === status);
-  if (id) rows = rows.filter(v => v.id === id);
   const limit = Math.min(200, Math.max(1, Number(ctx.query?.get('limit')) || 100));
   const offset = Math.max(0, Number(ctx.query?.get('offset')) || 0);
   const q = normalizePlate(String(ctx.query?.get('q') || '').trim().slice(0, 80));
+  const isDaily = ctx.query?.get('view') === 'daily';
+  let rows;
+  let fastPage = null;
+  if (typeof store.sql?.all === 'function') {
+    const where=[],vparams=[];
+    if (roleCode === 'sales') where.push("v.status IN ('WAITING_SALES','ORDERED')");
+    if (status) { where.push('v.status = ?'); vparams.push(status); }
+    if (id) { where.push('v.id = ?'); vparams.push(id); }
+    const clause = where.length ? 'WHERE ' + where.join(' AND ') : '';
+    if (!isDaily && !q) {
+      const total = Number(store.sql.get(`SELECT COUNT(*) AS n FROM visits v ${clause}`, vparams).n);
+      const page = store.sql.all(`SELECT v.payload FROM visits v ${clause} ORDER BY v.rowid DESC LIMIT ? OFFSET ?`, [...vparams, limit, offset]).map(r => JSON.parse(r.payload));
+      fastPage = { page, total };
+    } else {
+      rows = store.sql.all(`SELECT v.payload FROM visits v ${clause} ORDER BY v.rowid DESC`, vparams).map(r => JSON.parse(r.payload));
+    }
+  } else {
+    rows = repo.repos.visits.all().reverse();
+    if (roleCode === 'sales') rows = rows.filter((v) => ['WAITING_SALES', 'ORDERED'].includes(v.status));
+    if (status) rows = rows.filter(v => v.status === status);
+    if (id) rows = rows.filter(v => v.id === id);
+  }
+  if (fastPage) return { status: 200, body: { visits: fastPage.page.map(project), total: fastPage.total, limit, offset } };
   if (q) rows = rows.filter(v => {
     const customer=repo.lookups.customerOf(v.customerId),order=linkedOrder(v);
     return [customer?.name,customer?.phone,customer?.code,v.plate ?? customer?.plate,v.carType,v.vehicleType,v.recipient?.name,v.recipient?.phone,v.district,v.purpose,v.status,v.createdAt,order?(order.orderNo||'—'):undefined].some(x => normalizePlate(String(x || '')).includes(q));
@@ -509,33 +534,59 @@ route('GET', '/api/visits', { roles: ['admin', 'gate', 'sales', 'warehouse'] }, 
 });
 
 // ---------- گزارش مدیریتی ----------
+// همهٔ شمارندهها در یک گذر روی سفارشها/مراجعهها ساخته میشوند؛ روز کاریِ «امروز»
+// با پیشگزارهٔ مرزی ازپیشمحاسبهشده (بدون ساخت Date برای هر ردیف) و روز کاریِ
+// زمانبندی هر سفارش حمل فقط یکبار در کش درخواست محاسبه میشود. خروجی دقیقاً
+// برابر فرم قدیمی چندگذره است.
 route('GET', '/api/reports', { roles: ['admin'] }, () => {
   activateDueRemoteOrders();
   const db = store.get();
   const t = businessToday();
-  const todayVisits = db.visits.filter((v) => businessDayOf(v.createdAt) === t);
-  const gate = todayVisits.length;
-  const ordersToday = db.orders.filter((o) => businessDayOf(o.createdAt) === t).length;
-  const delivered = db.orders.filter((o) => ['SETTLEMENT_PENDING', 'SETTLED', 'EXITED'].includes(o.status)).length;
+  const todayPredicate = require('../business-day').eventDayWindow(t, db.meta?.businessDayActivatedAt) || ((v) => businessDayOf(v) === t);
+  const todayVisits = db.visits.filter((v) => todayPredicate(v.createdAt));
   const byDistrict = Object.entries(todayVisits.reduce((a, v) => { const k = v.district || 'نامشخص'; a[k] = (a[k] || 0) + 1; return a; }, {}))
     .map(([district, count]) => ({ district, count })).sort((a, b) => b.count - a.count);
   const revenue = db.payments.reduce((s, p) => s + Number(p.totalAmount || 0), 0);
-  const readyExit = db.orders.filter((o) => o.status === 'SETTLED' && !o.dispatch).length;
-  const remoteAll = db.orders.filter((o) => o.orderType === 'REMOTE');
-  const scheduledDay = o => o.scheduledAt ? require('../business-day').scheduledDay(o.scheduledAt,o.scheduleSetAt||o.approvedAt||o.createdAt,db.meta?.businessDayActivatedAt) : (o.scheduledDate || '');
-  const remoteByDate = Object.entries(remoteAll.reduce((a, o) => { const k = scheduledDay(o) || 'بدون تاریخ'; a[k] = (a[k] || 0) + 1; return a; }, {}))
-    .map(([date, count]) => ({ date, count })).sort((a, b) => a.date.localeCompare(b.date));
+  const scheduledDayCache = new Map();
+  const scheduledDay = (o) => {
+    if (!o.scheduledAt) return o.scheduledDate || '';
+    let day = scheduledDayCache.get(o);
+    if (day === undefined) {
+      day = require('../business-day').scheduledDay(o.scheduledAt, o.scheduleSetAt || o.approvedAt || o.createdAt, db.meta?.businessDayActivatedAt);
+      scheduledDayCache.set(o, day);
+    }
+    return day;
+  };
+  let ordersToday = 0, delivered = 0, readyExit = 0, pendingSettlement = 0, pendingWarehouse = 0, remoteTotal = 0, remoteScheduled = 0, remoteDueToday = 0;
+  const byDate = new Map();
+  for (const o of db.orders) {
+    if (todayPredicate(o.createdAt)) ordersToday++;
+    const st = o.status;
+    if (st === 'SETTLEMENT_PENDING' || st === 'SETTLED' || st === 'EXITED') delivered++;
+    if (st === 'SETTLED' && !o.dispatch) readyExit++;
+    if (st === 'SETTLEMENT_PENDING' && !o.dispatch) pendingSettlement++;
+    if (st === 'WAREHOUSE_PENDING' || st === 'WAREHOUSE_PREPARING') pendingWarehouse++;
+    if (o.orderType === 'REMOTE') {
+      remoteTotal++;
+      if (st === 'SCHEDULED_REMOTE') remoteScheduled++;
+      const day = scheduledDay(o);
+      if (day === t && ['WAREHOUSE_PENDING', 'SETTLEMENT_PENDING', 'SETTLED', 'EXITED'].includes(st)) remoteDueToday++;
+      const k = day || 'بدون تاریخ';
+      byDate.set(k, (byDate.get(k) || 0) + 1);
+    }
+  }
+  const remoteByDate = [...byDate.entries()].map(([date, count]) => ({ date, count })).sort((a, b) => a.date.localeCompare(b.date));
   return {
     status: 200,
     body: {
-      gate: { today: gate, byDistrict },
-      sales: { todayOrders: ordersToday, pendingSettlement: db.orders.filter((o) => o.status === 'SETTLEMENT_PENDING' && !o.dispatch).length, pendingWarehouse: db.orders.filter((o) => ['WAREHOUSE_PENDING', 'WAREHOUSE_PREPARING'].includes(o.status)).length },
+      gate: { today: todayVisits.length, byDistrict },
+      sales: { todayOrders: ordersToday, pendingSettlement, pendingWarehouse },
       warehouse: { deliveredOrders: delivered },
       finance: { revenue, readyExit },
       remote: {
-        total: remoteAll.length,
-        scheduled: remoteAll.filter((o) => o.status === 'SCHEDULED_REMOTE').length,
-        dueToday: remoteAll.filter((o) => scheduledDay(o) === t && ['WAREHOUSE_PENDING', 'SETTLEMENT_PENDING', 'SETTLED', 'EXITED'].includes(o.status)).length,
+        total: remoteTotal,
+        scheduled: remoteScheduled,
+        dueToday: remoteDueToday,
         byDate: remoteByDate,
       },
     },
