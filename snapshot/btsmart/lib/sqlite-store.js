@@ -565,7 +565,12 @@ function restoreSnapshot(file) {
 }
 function close() {
   upsertStatements.clear();
-  if (conn) { try { conn.close(); } catch { /* ignore */ } conn = null; }
+  if (conn) {
+    // نگهداشت خروج: بهروزرسانی آمار برنامهریز کوئری و برگرداندن کامل WAL به فایل.
+    try { conn.exec('PRAGMA optimize;'); } catch { /* اختیاری */ }
+    try { conn.exec('PRAGMA wal_checkpoint(TRUNCATE);'); } catch { /* اختیاری */ }
+    try { conn.close(); } catch { /* ignore */ } conn = null;
+  }
   state.clear();
   liveHook = null;
   lastVersion = null;

@@ -480,11 +480,24 @@ route('GET', '/api/visits', { roles: ['admin', 'gate', 'sales', 'warehouse'] }, 
       order: order ? { id: order.id, orderNo: order.orderNo || '—', status: order.status, createdAt:order.createdAt, scheduledAt:order.scheduledAt||null, scheduledBusinessDay:require('../business-day').orderScheduledDay(order,db.meta?.businessDayActivatedAt), gateExitAvailable } : null,
     };
   };
-  let rows = repo.repos.visits.all().reverse();
-  if (roleOf(ctx.user) === 'sales') rows = rows.filter((v) => ['WAITING_SALES', 'ORDERED'].includes(v.status));
+  // پیش‌فیلتر دقیق در SQL با ستونهای واقعی (نقش فروش/وضعیت/شناسه) و ترتیب rowid DESC
+  // برابر reverse() قدیمی؛ فیلترهای جستجو و بازهٔ روز کاری همان زنجیرهٔ قبلی در حافظه.
+  // اگر لایهٔ SQL در دسترس نباشد (harness آزمون)، مسیر قدیمی حافظه حفظ میشود.
+  const roleCode = roleOf(ctx.user);
   const status = ctx.query?.get('status'), id = ctx.query?.get('id');
-  if (status) rows = rows.filter(v => v.status === status);
-  if (id) rows = rows.filter(v => v.id === id);
+  let rows;
+  if (typeof store.sql?.all === 'function') {
+    const where=[],vparams=[];
+    if (roleCode === 'sales') where.push("v.status IN ('WAITING_SALES','ORDERED')");
+    if (status) { where.push('v.status = ?'); vparams.push(status); }
+    if (id) { where.push('v.id = ?'); vparams.push(id); }
+    rows = store.sql.all(`SELECT v.payload FROM visits v ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY v.rowid DESC`, vparams).map(r => JSON.parse(r.payload));
+  } else {
+    rows = repo.repos.visits.all().reverse();
+    if (roleCode === 'sales') rows = rows.filter((v) => ['WAITING_SALES', 'ORDERED'].includes(v.status));
+    if (status) rows = rows.filter(v => v.status === status);
+    if (id) rows = rows.filter(v => v.id === id);
+  }
   const limit = Math.min(200, Math.max(1, Number(ctx.query?.get('limit')) || 100));
   const offset = Math.max(0, Number(ctx.query?.get('offset')) || 0);
   const q = normalizePlate(String(ctx.query?.get('q') || '').trim().slice(0, 80));

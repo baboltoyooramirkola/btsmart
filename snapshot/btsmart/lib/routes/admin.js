@@ -353,7 +353,10 @@ route('GET', '/api/admin/audit', ADMIN, (ctx) => {
   try { result = repo.auditQuery({ action, entityId, username, entityType, from, to, limit }); }
   catch (err) { if (err.status === 400) fail(400, err.message); throw err; }
   const db=store.get(),activatedAt=db.meta?.businessDayActivatedAt;
-  return { status: 200, body: {...result,audit:result.audit.map(a=>({...a,businessDay:require('../business-day').eventDay(a.createdAt,activatedAt),currentContext:require('../audit-context').auditContext(db,a)}))} };
+  // نگاشت id→row یکبار در هر درخواست؛ زمینهٔ هر ردیف حسابرسی O(1) بهجای پیمایش کامل.
+  const byId=rows=>{const m=new Map();for(const r of rows)if(!m.has(r.id))m.set(r.id,r);return m;};
+  const index={orderItems:byId(db.orderItems||[]),orders:byId(db.orders||[]),products:byId(db.products||[])};
+  return { status: 200, body: {...result,audit:result.audit.map(a=>({...a,businessDay:require('../business-day').eventDay(a.createdAt,activatedAt),currentContext:require('../audit-context').auditContext(db,a,index)}))} };
 });
 
 route('GET', '/api/admin/audit/verify', ADMIN, () => ({ status: 200, body: store.verifyAuditChain() }));
