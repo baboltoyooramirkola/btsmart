@@ -382,6 +382,9 @@ function dataVersion() {
   if (!conn) init();
   return Number(prepare('PRAGMA data_version').get().data_version);
 }
+// نسخه‌ای که آخرین load() درون حافظه از آن خوانده شده؛ برای مسیرهای سریع
+// (مثل activateDueRemoteOrders) تا فقط وقتی نمای حافظه بهروز است کوتاه ببندند.
+function loadedVersion() { return lastVersion; }
 function queryCount() { return queryCounter; }
 function setLiveHook(hook) { liveHook = hook; }
 function isReady() { return conn !== null; }
@@ -579,7 +582,7 @@ function close() {
 module.exports = {
   init, load, save, isEmpty, readLegacyJson, archiveLegacyJson,
   query, tables, stats, stockDocumentNumbers, vacuumInto, validateSnapshot, restoreSnapshot, close, dbFile,
-  all, get, run, put, del, putMeta, delMeta, putCounter, delCounter, putSetting, delSetting, dataVersion, refreshIfChanged, invalidate, queryCount, writeStats, setLiveHook, isReady, specFor, specForSafe,
+  all, get, run, put, del, putMeta, delMeta, putCounter, delCounter, putSetting, delSetting, dataVersion, loadedVersion, refreshIfChanged, invalidate, queryCount, writeStats, setLiveHook, isReady, specFor, specForSafe,
   beginWriteBatch, cancelWriteBatch, flushWriteBatch, performanceStats,
   DB_BASENAME, SQL_SCHEMA_VERSION, TABLES,
 };

@@ -109,6 +109,15 @@ function notifyTransportReady(order) {
 }
 
 function activateDueRemoteOrders() {
+  // مسیر سریع: فقط وقتی نمای درون حافظه بهروز است (data_version برابر آخرین
+  // load خودمان) و هیچ سفارش در انتظار فعالسازی در SQL نیست، پیمایش سنگین
+  // پراکسی حذف میشود. اگر حافظه کهنه باشد، مسیر قدیمی اجرا میشود که در
+  // تراکنش بازخوانی میکند (تضمین رقابت بینفرایندی حفظ میماند).
+  try {
+    const sql = require('./sqlite-store');
+    if (sql.isReady() && sql.dataVersion() === sql.loadedVersion() &&
+        !sql.get("SELECT 1 FROM orders WHERE status = 'SCHEDULED_REMOTE' LIMIT 1")) return false;
+  } catch { /* بدون SQL مسیر قدیمی */ }
   // The timer and HTTP requests can race with cancellation in another process.
   // Only lock when there is a candidate; re-check all state under the lock.
   const now = nowLocalMinute();

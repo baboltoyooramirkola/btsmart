@@ -1,5 +1,5 @@
 'use strict';
-const {eventDay}=require('./business-day');
+const {eventDay, eventDayWindow}=require('./business-day');
 const TERMINAL=new Set(['CLOSED','CANCELLED','OUT_OF_STOCK','EXITED']);
 const isPending=x=>String(x?.status||'').startsWith('PENDING');
 // A closed order may still have a document, addition or cancellation review
@@ -13,14 +13,19 @@ function hasOpenStoreWork(order){
  if(runs.some(run=>!['CLOSED','SALES_FINALIZED'].includes(run.status)))return true;
  return false;
 }
+function storeOrderWhen(order){
+ return TERMINAL.has(order.status)?(order.closedAt||order.cancelledAt||order.exitedAt||order.updatedAt||order.warehouseCompletedAt||order.createdAt):order.createdAt;
+}
 function storeOrderDay(order,activatedAt){
- const when=TERMINAL.has(order.status)?(order.closedAt||order.cancelledAt||order.exitedAt||order.updatedAt||order.warehouseCompletedAt||order.createdAt):order.createdAt;
- return eventDay(when,activatedAt);
+ return eventDay(storeOrderWhen(order),activatedAt);
 }
 function storeOrderScope(order,{today='',q='',from='',to='',all=false,activatedAt}={}){
- const day=storeOrderDay(order,activatedAt);
- if(from||to)return !!day&&(!from||day>=from)&&(!to||day<=to);
+ if(from||to){const day=storeOrderDay(order,activatedAt);return !!day&&(!from||day>=from)&&(!to||day<=to);}
  if(q||all)return true;
- return hasOpenStoreWork(order)||day===today;
+ // فقط مقایسه با روز کاری امروز: پیشگزارهٔ مرزی (مقایسهٔ رشتهای) بهجای
+ // تجزیهٔ Date برای هر سفارش. hasOpenStoreWork مثل قبل کوتاه میبندد.
+ if(hasOpenStoreWork(order))return true;
+ const predicate=today?eventDayWindow(today,activatedAt):null;
+ return predicate?predicate(storeOrderWhen(order)):storeOrderDay(order,activatedAt)===today;
 }
-module.exports={hasOpenStoreWork,storeOrderDay,storeOrderScope};
+module.exports={hasOpenStoreWork,storeOrderDay,storeOrderWhen,storeOrderScope};
