@@ -1,0 +1,14 @@
+ SHA256SUMS.txt                                     | 29 ++++++----
+ lib/routes/core.js                                 | 67 +++++++---------------
+ lib/routes/orders.js                               | 14 +++++
+ lib/warehouse-incoming-today.js                    |  6 +-
+ public/app.js                                      | 46 +++++++++++++--
+ public/index.html                                  |  4 +-
+ public/ui2.js                                      |  5 +-
+ tests/dashboard-product-charts.test.js             |  9 +++
+ tests/release-cache-busting.test.js                |  2 +-
+ tests/store-service-handover-print-browser.test.js |  5 +-
+ tests/warehouse-today-stats.test.js                |  5 ++
+ ui-src/app/07-dashboard-history.js                 | 46 +++++++++++++--
+ ui-src/ui2/07-dashboard-reports.js                 |  5 +-
+ 13 files changed, 167 insertions(+), 76 deletions(-)
