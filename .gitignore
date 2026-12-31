@@ -1,0 +1,5 @@
+# آرشیو کاری Google Drive (خارج از پروژه؛ محتوای آن زیر snapshot/ استخراج شده است)
+google_drive/
+
+# وابستگی‌های npm محلی
+node_modules/

@@ -1,0 +1,557 @@
+diff --git a/SHA256SUMS.txt b/SHA256SUMS.txt
+index 952000d..90c962d 100644
+--- a/SHA256SUMS.txt
++++ b/SHA256SUMS.txt
+@@ -207,6 +207,7 @@ f7abaa094d68ecd344c7c58795fa4cdba0ad2be61a359f1cc4b34a6104bea144  ./lib/customer
+ eff29dd8bf664295d439ff87d807e494d20c3d5ea35c3fdd694f35b60cf891f5  ./lib/customer-merge.js
+ 795b0e37c374933b5c61d00e7fd9aababb9e935beca665923c7d47bd4c4a89ad  ./lib/customer-order-additions.js
+ 1adcadb9aaf5626e0696c18b8b3d07e19fab73d7904b96347b0a2992a7166233  ./lib/customers.js
++6dd7ed17da92b3f99413b86a242dd1abc9bcf4213cf7c1675790b4ab51ed6587  ./lib/dashboard-product-details.js
+ 0551d56482f04437d46be23ceb16b7edf477d8e82d8b05dc8fd847a18d2214dc  ./lib/dashboard-settlements.js
+ a3acebfc11dfe9bc55c80b57b4838e4072bd9448d9b68e2a1e9af0e2df2ec828  ./lib/dashboard-trends.js
+ 4940a660cda47202c323b1f114b1157ae088c3ed7c79418601427e4a055619b0  ./lib/dispatch.js
+@@ -246,7 +247,7 @@ b2a9ca1eab71533300393657e42bbb95fb5715fa88670bd6d6897730ed793e44  ./lib/routes/a
+ f7b23a5d6b2eb1970da21a499992aca32e02ff4bb394687d2afec72aa13dbaec  ./lib/routes/admin.js
+ 0f042ade1ff76cf58b17dabf1bff06ee1be1455a5e91a3e26473aab435ec7dd4  ./lib/routes/auth.js
+ d476b5f8db5735a47da7425f6c1912874590d3b290ab69d317d6dcba009440f1  ./lib/routes/backups.js
+-685b36c0e8cd4f9fcf314a4a0af46cf27ae4489dd7259c4822b81643ca040d01  ./lib/routes/core.js
++1d053af6c70b4ef895ef4be5cc929a6f2ddbe1a4cdad1589ef43e2334da64007  ./lib/routes/core.js
+ 5522c1f7ade795c5a6bff88ef32987f12ad561b17cdce80f4c6717cddecb27da  ./lib/routes/customer-debts.js
+ ab920a63eeb95f4ae61fee9056522f647f836d52f2ce4342a0872ac55d8141b2  ./lib/routes/customer-order-additions.js
+ 135ba98c390cc5b77987f4af0924c04dfa1b05dcb3ff93ea2f962f09cf32c0fb  ./lib/routes/customers.js
+@@ -255,7 +256,7 @@ ab920a63eeb95f4ae61fee9056522f647f836d52f2ce4342a0872ac55d8141b2  ./lib/routes/c
+ 30fc3518527c9e4dc0491799dbcf726441b668e9f7f860617fd14117e246bb16  ./lib/routes/fingerprint.js
+ 3a57581196474ba605f2f49c26fcb60a4bfaddaab0ab11a658a1fb2a33c18c6b  ./lib/routes/index.js
+ fb2ce996ddd2f4a5311dd63adfe78a8a2c832530f41d746d317d548fadab5bdf  ./lib/routes/line-cancellations.js
+-d6325d6457fecc4a9afab98e83ead4c82b0ed7fd28976984d78d336c7853ee28  ./lib/routes/orders.js
++7b0597d33838e74722d1de054072bb13722133078d22da41b2f87c20c580e022  ./lib/routes/orders.js
+ 48f49cf0cbbdd71eb5deb684517d7558064bf46d4c603f93b5cb2faa7ea9eebc  ./lib/routes/pickup.js
+ ed2aa09243db6372033d72a03c31f791f31fe5669f7297319d94c826acdb5414  ./lib/routes/product-price-groups.js
+ 9cc0e6b15f2429f9645ac99048c59b33a0e83e7d7bf9bc8ef14ff1c8c317dcca  ./lib/routes/production.js
+@@ -326,10 +327,11 @@ a432b4704c5925098765fe34518db215fc555162b1e80c8675ca39cf050e79cf  ./lib/transpor
+ fcdfe267aa86405fab5a05a1a9a12c400f6670ce09be9e4e8241e7253b325f19  ./lib/visit-history-scope.js
+ fd266a179b10151fc959ddbc314e704e7b33f8cda55993dffa976a3fc081c611  ./lib/warehouse-delivered-page.js
+ f14f93305ae79dcb91a4207dcefea3e58157d2e15981cfa3b5900370b2cb274b  ./lib/warehouse-document-numbers.js
+-6e49e545dccd1c4980f9b42d46410945d16c4de5a96a968f9bc976c415acde4d  ./lib/warehouse-incoming-today.js
++eff5d4ea86474122d25d646187b3f151b7147e06213e73a9eefb6e0e114355b6  ./lib/warehouse-incoming-today.js
+ 218ad77933ec6346853b2d35966685a71874df1c5fc80be275b71fbcc2ebf725  ./lib/warehouse-item-note.js
+ e2e18e643cd027eb100093ca646752e3ff2bb9d2e0630d50850528390adb2362  ./lib/warehouse-no-goods.js
+ 9fc1c37b00a718c3356ae37e56d8a73c023813d9dd38fb6c15beb696928520c6  ./lib/warehouse-order-dossier.js
++3f6cac8a25b9b68e345df2305229f9a7ed5cad597bc200b1b0a17a3e8ffb489a  ./lib/warehouse-product-orders.js
+ f11db3964a370d278cb43671492c7d3818b023208a414be0a2f25f53d78cd815  ./lib/warehouse-seal-view.js
+ 5cc76b182938b4813c14fd44641089fcc971cda41916a4bbf32fbf698f2face7  ./lib/warehouse-seals.js
+ c92d31d201ad02647bf70fa95ca4514f81edfdd60e2a8d854b83c24d53f75c6c  ./lib/warehouse-weighing.js
+@@ -341,7 +343,7 @@ ee9b329210dcf62cace7afcbd523aee8ff4f9e5b70b59c7194c23429637f38e2  ./package.json
+ 1d2c321d26fb80228f2c956ea07093b0b4edca81a39c09799fd5ad5013d707d3  ./public/admin-ui.js
+ 2064099995191f01a76ac032a1f70bf14fa4f33ead4b74b44c9a0786f14f4a7e  ./public/android-chrome-192x192.png
+ a0bd3b3fd14e7b3ef311543c910bfeb861346022e258f3d65474aec2a5b5b4f3  ./public/android-chrome-512x512.png
+-519880e9dc41cc99239b41ca98720fed338f55c41fb04625f0af29fd6d76015f  ./public/app.js
++443badac700216f4e633826bc5f8f5fa29b212bf2c1e9d169b983bd31e671ce3  ./public/app.js
+ cea98dba58c31f5d95773c711c10b626d0253a7281d7bfa0d9928b9c99650110  ./public/apple-touch-icon.png
+ ac4a99565af7d97538056be91beba7db26108ca0134c18f9a800c9f2ebb0cc96  ./public/audit-fa.js
+ f4529dcd96259bfd0202bbc337d01dea35d6a92f5b275f6efa523db2e490c318  ./public/bt-table.css
+@@ -357,7 +359,7 @@ d73b57f7f6cc89482eb6ed82d81a2a8cb2c64490a3756689129045506a7d4c11  ./public/conne
+ 17e355067c8284f47743a1ee3b1ef7ff684ff0601eda357f9353b10b3016ab31  ./public/fonts/OFL.txt
+ 4e3fa217d38fdafc1fea4414ceb58ca5e662cf0ab5fa735a8c8c20e8b42cad92  ./public/fonts/Vazirmatn-Variable.woff2
+ a85456faaed8f29d884bfb2dc3148dffbf22d22ecff589176764cfe2679a1e3f  ./public/form-layout.css
+-927c3a701a50703c0f785da0656e57794d58ad75c5d6014e044a6209b8730e49  ./public/index.html
++dd4fcfa1bc5682c1817ecc61c5fcc8c5a38f041cdba50ffbdcc50f54296105c1  ./public/index.html
+ 9aebf878368ef812004762bd21c280fe438739c5a551a953adbae7f35fa47fc6  ./public/invoice-compact.css
+ 21c75a0c6693277590270834716829b07bc04de899450041c56694ef46bda725  ./public/invoice-print.html
+ 538d7d1fe00569ec69cac470798012076eeb5da5ac5b5c5c500022548196ae35  ./public/invoice-print.js
+@@ -384,7 +386,7 @@ d3f64789a9ac86da75cf389b8ca770ec871cfa0e5a3b04131f0a3e9fc240c5fb  ./public/theme
+ 1c3c8acb1737d78bfe539fa704a14b3256b4c298a0eebea9f40702fb0ff6e090  ./public/transport-resources.css
+ 3da0740faf69a117b8db8b91be029c977cdb2764320f113e599920eeab8cf167  ./public/transport-resources.js
+ 84fbc4e9cddf6eb5bfbff5b9833baa76a29e3ac679e579e7a4521ec30b5837e8  ./public/ui-polish.js
+-9f7c60ba1f937b2a19c1146de8d89a5f486b9f68f256a18f3b238a7afcc02986  ./public/ui2.js
++e14cd398474104f71a48a8929c04e3863a86fce366817f398e22fff1d5c36b0c  ./public/ui2.js
+ 2ee88321435317a4dbf464f275b88fe2efe6968c381f5ce34b5de539200e5855  ./public/vendor/EXCELJS-LICENSE.txt
+ d1cc7de9b64a94ddb44cf1a2a494004f06014aa5e4f651a4139192d8e0e7f8e9  ./public/vendor/EXCELJS-THIRD-PARTY-NOTICES.txt
+ 7e49da68588e250dbb8bba190d2caa8ab3787cc0284bda1d8b2f805c4df742c9  ./public/vendor/exceljs-4.4.0.min.js
+@@ -448,8 +450,9 @@ dea782a6928cf73a2074925b5497220df0a5242f04597980116d36b4f9ba8ad6  ./tests/custom
+ b04f253c8ff05d5e445fd4a7c9d9fbd20e02e02a8bf34d7915e39e80c22f49de  ./tests/customers.test.js
+ ee1af851e76cec8057440bfddca8863822fd5bb3555272dd76e358c93963c79d  ./tests/dashboard-counts-live-browser.test.js
+ 1832df97a63761a2ed2bdcbe7c10ebe6309b7527a5f3da65b37ce1fd937800d4  ./tests/dashboard-modern-logo.test.js
+-48b456b860d19b128c60b1f3bb6afcdba12fa524606a89b67a2656dddd6fae32  ./tests/dashboard-product-charts.test.js
++a945305a26e3cd3a490daf3124432b06e5036230906f7b262d1deb407c1dbb95  ./tests/dashboard-product-charts.test.js
+ 1946c8925d9ef77db5b7076fb553e0cb803a62b202aecd82a611498ff06aec57  ./tests/dashboard-product-details-browser.test.js
++4dc068898beb74aa644bb5b4249aa896f66ff55e3ae56c85e3ef9055245e2b2d  ./tests/dashboard-product-details.test.js
+ c78e83180828d5a8051d651dbc1f4c934ed0efd743d97f1b7096995fe1f0f2a5  ./tests/dashboard-settlements.test.js
+ 9160d3411c6b810172b75523f794b06df66af45fde204658c8209eefff3a3aae  ./tests/dashboard-trends.test.js
+ f47c933818aa14345324ebc67e8d1cf1e141d13c3509f2587a63c2b8de7ab6ee  ./tests/dashboard-workload-counts.test.js
+@@ -603,7 +606,7 @@ a1bbea346e48a475cd6537b42024c536c4b84c6a1fa07099d10082306b2a3751  ./tests/projec
+ e20285a9810b483dc2b5eb286bb841b4e5c9a0f8f7381a3e079f54211ff0dcdf  ./tests/rail-branding.test.js
+ 7c4bd10f4ecf9a63552856ea08ab67238c7ef79a18fca745db0b2a6d6d0fb239  ./tests/rail-clock-bell.test.js
+ 498dfcb5abaf16e077d129f90738d24d5fb3afddb121d7851213c96af962e2a6  ./tests/rail-small-desktop-browser.test.js
+-ba3330478f4dcd345318d6e529d75cf121883f59d22fb76b6f10d721704179e5  ./tests/release-cache-busting.test.js
++43741576d179d57608772a61f03c840644d8f03b32995f293d2c8b0e563c2cf6  ./tests/release-cache-busting.test.js
+ e9bb4505439cd15fc5aeb4686dcea7fe0becc1ec7cde314e1903dbe453c5c245  ./tests/release-version.test.js
+ dbc5d4f7bb89b781c713600b2f9d8dc9ce6f203ce13867941be34d902058b3b2  ./tests/remaining-order-tables-browser.test.js
+ 93fe84c739f74dfc8a28781815ff264f335c155424ddc8c94fba05913cd193ff  ./tests/remaining-work.test.js
+@@ -751,7 +754,7 @@ ebcbf6dec34f46a7f7186c9b7098a1a5eeedb2db0a09225bce5392da4ab6a2d4  ./tests/store-
+ 9fa08181309f18391ea79e0938afffe4a4eca608d72a3b40b4a244886000bcf5  ./tests/store-selection-workflow-browser.test.js
+ ad659ebb89f8435dfa0572a21cb2a8a9bab4f934c8f010bca82411b01ffedd4f  ./tests/store-send-run2-footer.test.js
+ 0d0584ab471f25636d6bfb4ea964e78958e13e4a9a9e748646d740e821f8e6a1  ./tests/store-service-edit-actions.test.js
+-681da65f2e45295342d3a31a2e19b3f57e047ec082ec0da92b73197f7b68c082  ./tests/store-service-handover-print-browser.test.js
++d532bc2eb65df357df3e2a9e948ee711811cebf78f300bad461daaf6d86d0a5e  ./tests/store-service-handover-print-browser.test.js
+ afe691fdb8ccd4e632b5f7b469b7b4c3c6dd47973e3a51585ff0e5602ff1f283  ./tests/store-service-print-options-browser.test.js
+ e3a369d49e3c50dd1cd85fef148d97d7affe1a4f640d2bf5b174ce2bff02a5e7  ./tests/store-services-keyboard-browser.test.js
+ ddb0ef21f2d92481ced13e5673570c17a408a9e62cae0386f49fa4f190e65b18  ./tests/store-sheet-fit-page.test.js
+@@ -832,6 +835,8 @@ d5dfde964153afe1aeaee1d502d820782d361de46cdadd23ed6116a5cd22466d  ./tests/wareho
+ a6f066acf9f299f9476794616276239961d5935b21013c881b96d66c58293a45  ./tests/warehouse-preparation-back-browser.test.js
+ 01d23ba013458b81c25c637afe84970338a3716ca952caa28a3a6088f1b6e982  ./tests/warehouse-preparation-layout.test.js
+ 4a13722752f39f32458ceab87eb322c22b81920ecc7536093498d0cfb81c6434  ./tests/warehouse-prices-ui.test.js
++2abbf793c1445090750e1a022bca94f0e88a682d05aac2d8f571ebde68a6c519  ./tests/warehouse-product-orders-browser.test.js
++af104a010a66ad309beb9651589302c886627be96889061bdfccb5d81d5ece70  ./tests/warehouse-product-orders.test.js
+ 2010ea9652567bb56f547b077de7b45de7bd632f2eb3b439b0bcda7492750789  ./tests/warehouse-queue-sql-pagination.test.js
+ ef31e704bb3068a61320ccb1598011444ff1fd115419fb45cb84d850b315b65b  ./tests/warehouse-return-message-browser.test.js
+ 1c6c56c3459d0188aa73ad267041c7dd0390dec37d99108ecf8961006f61be24  ./tests/warehouse-return-message.test.js
+@@ -841,7 +846,7 @@ ef31e704bb3068a61320ccb1598011444ff1fd115419fb45cb84d850b315b65b  ./tests/wareho
+ 0f724d59128684968bca90efd1d63a31ace5ced8ca27aa93131439305771715a  ./tests/warehouse-store-incoming-minimal.test.js
+ f23c49435ef99b87c2ca28fd325cee04a997f4fc21d15aee6cfe41095e28e0d7  ./tests/warehouse-store-tabs.test.js
+ fafe74da205ca606c444e1fa7a558391f3fe8a6a8f3fffebc1fa6e0ad6f9b05f  ./tests/warehouse-tables-responsive-browser.test.js
+-f5690f83d9348c55dd27e6585958e12f15f3392dd5cd725dc85f2b6283197185  ./tests/warehouse-today-stats.test.js
++70934fd1e4f6402a374ff2c8f0a514a93bc7532d3219815b19e553713bc02326  ./tests/warehouse-today-stats.test.js
+ 221aa2c352afbdea16d41ba30234969f635a3633e5e36316c4fb83239410c4d3  ./tests/warehouse-visit-order-details.test.js
+ 4878ab66647226d8d85054d0dff1c0547770ca39faed9dafd2cfbafbb6ce4b9a  ./tests/warehouse-weighing-api.test.js
+ fe75bea571926aa9dfe79c73a3a1afb53959f5254a002bd3f9bc59cac77d894e  ./tests/warehouse-weighing-browser.test.js
+@@ -859,7 +864,7 @@ f1270fc2732a482174b5a8457b02aaa3645b50d256d54e632191b79f00f396cc  ./tests/window
+ 2b56336de7f618bcd70fa5baac0bcb9b89482b10a9cba4589d76587dd602fc17  ./ui-src/app/04-session-notifications.js
+ 123127b8d5fee4baf644e55c5cd0f51ca310bb2a43d6ddbc12ee7ee576ff016f  ./ui-src/app/05-sales-store.js
+ 887db2e85dfec077794a265ef070e873d0f7929df83acb85f5d385880a6dcdeb  ./ui-src/app/06-warehouse-documents.js
+-7c0c1f469d8e05f038db09da73d9d270526942e67cd2f98b5942ec231cbc8c17  ./ui-src/app/07-dashboard-history.js
++25fcded90b21859d29cc4d27642358dd08fabb7e9d8e19ab2b8bc8b0fa5be5d9  ./ui-src/app/07-dashboard-history.js
+ 1ab0e11ad80895ff7a0a8cd562af1ce7a0cf18e6b2e18f1365fd4fde10ce1c9f  ./ui-src/app/08-sales-cache-navigation.js
+ f91107884216ef38db6ae10569c6cfcc2bd18a96f039df823823ecc35ba03990  ./ui-src/app/09-settlement.js
+ c816c7ffb38114e39bac4eb853c468f57493f1b93ffefe80b3ffb61ef9046510  ./ui-src/app/10-weighbridge-history.js
+@@ -871,7 +876,7 @@ a116b7f24eb1659b6e28b69ff9425e6fface90345d59e5d86932376aecbe2213  ./ui-src/ui2/0
+ 861da1a8737b8ef2a1f57ad06134174970698d4dd9f6f2b60a73dba9ccf4c1b4  ./ui-src/ui2/04-gate.js
+ 28d4912dd5cda87e347d4f668c479f66f567ad9e51bbec6d4921925e89e79d30  ./ui-src/ui2/05-warehouse.js
+ 4932430500db7fa793063f0c240ae37d4dbbfa4fc5e9ca64ad5a334c24a83d6e  ./ui-src/ui2/06-store-services.js
+-36c9ba65dc525689153ed071c80fe046cb16debcedac91bf59ce153e042170bd  ./ui-src/ui2/07-dashboard-reports.js
++1b8eefd32ea19ef06ef310e7153f225b4d8031b71f8dfbce0fec763d3bc87dce  ./ui-src/ui2/07-dashboard-reports.js
+ af42645eba8b015dd7f56f84f1bc4ad5cc9790f433192b24529b4fc6facaf8dc  ./ui-src/ui2/08-transport-invoices.js
+ de7ebbc2fd701cccacda7fd4615b8bdaeb609e20c32646d1de14137e58ffc8a8  ./ui-src/ui2/09-store-transfers.js
+ 271d4c5704a660082052fb1b1c56f18592224c11cc4bb775c16a70928c250990  ./ui-src/ui2/10-settlement-pages.js
+diff --git a/lib/routes/core.js b/lib/routes/core.js
+index 126b86a..9d80db2 100644
+--- a/lib/routes/core.js
++++ b/lib/routes/core.js
+@@ -247,6 +247,21 @@ route('GET', '/api/dashboard', { roles: ['admin'] }, () => {
+   return { status: 200, body: { counts, recent } };
+ });
+ 
++// The manager's detail is restricted to the same bounded range as the chart.
++route('GET','/api/dashboard/warehouse-product-orders',{roles:['admin']},ctx=>{
++ const productId=String(ctx.query.get('productId')||''),from=String(ctx.query.get('from')||''),to=String(ctx.query.get('to')||'');
++ const detail=require('../warehouse-product-orders');
++ if(!productId||productId.length>128||!detail.validRange(from,to)||to>businessToday())fail(400,'محصول یا بازهٔ آمار معتبر نیست.');
++ return {body:detail.productOrders(store.get(),{productId,from,to,dayOf:businessDayOf,mode:'manager'})};
++});
++
++route('GET','/api/dashboard/product-orders',{roles:['admin']},ctx=>{
++ const productId=String(ctx.query.get('productId')||''),from=String(ctx.query.get('from')||''),to=String(ctx.query.get('to')||''),kind=String(ctx.query.get('kind')||'');
++ if(!productId||productId.length>128||!['orders','sales'].includes(kind)||!require('../warehouse-product-orders').validRange(from,to)||to>businessToday())fail(400,'محصول یا بازهٔ آمار معتبر نیست.');
++ const detail=require('../dashboard-product-details'),options={productId,from,to,dayOf:businessDayOf};
++ return {body:kind==='sales'?detail.salesDetails(store.get(),options):detail.orderDetails(store.get(),{...options,mode:'manager'})};
++});
++
+ // ---------- v37.3.5 — نمودارهای داشبورد مدیریت به تفکیک محصول ----------
+ // ۱) فروش: فاکتورهای تسویه‌شده در بازه (مبلغ خالص پس از کسر مرجوعی پخش + وزن خالص)
+ // ۲) سفارش‌ها: سفارش‌های ثبت‌شده در بازه (به‌جز لغوشده) — تعداد سفارش و مقدار درخواستی
+@@ -275,53 +290,11 @@ route('GET', '/api/dashboard/products', { roles: ['admin'] }, (ctx) => {
+ 
+   // ۱) فروش
+   const sales = new Map(), salesOrderIds = new Map(); let invoices = 0;
+-  for (const pay of db.payments) {
+-    if (!inRange(pay.verifiedAt || pay.createdAt)) continue;
+-    const order = db.orders.find((o) => o.id === pay.orderId);
+-    if (!order || order.status === 'CANCELLED') continue;
+-    invoices += 1;
+-    const orderItems = itemsOf(order.id);
+-    const addSale = (item, amount, kg) => {
+-      if (!item || (amount <= 0 && kg <= 0)) return;
+-      const b = bucket(sales, item.productId, { amount: 0, kg: 0, orders: 0 });
+-      b.amount += amount; b.kg = r3(b.kg + kg);
+-      if (!salesOrderIds.has(item.productId)) salesOrderIds.set(item.productId, new Set());
+-      const seen = salesOrderIds.get(item.productId);
+-      if (!seen.has(order.id)) { b.orders += 1; seen.add(order.id); }
+-    };
+-    if (order.orderType === 'STORE' && (pay.deliveryRun === 1 || pay.deliveryRun === 2)) {
+-      // Each store service has its own immutable invoice lines; item.deliveredKg is
+-      // the combined warehouse weight and would double-count both invoices.
+-      if (Array.isArray(pay.priceLines) && pay.priceLines.length) {
+-        for (const line of pay.priceLines) {
+-          const item = orderItems.find(i => i.id === line.itemId);
+-          addSale(item, Math.max(0, Number(line.amount || 0)), Math.max(0, Number(line.deliveredKg || 0)));
+-        }
+-      } else {
+-        // Older run invoices may not have line snapshots. Use only this run's
+-        // recorded weights and delivery, never the combined weight of the order.
+-        const run = pay.deliveryRun, sr = require('../store-runs');
+-        const dispatch = [...(Array.isArray(order.dispatches) ? order.dispatches : []), order.dispatch].find(d => d && d.run === run);
+-        for (const item of orderItems) {
+-          const line = (dispatch?.lines || []).find(l => l.itemId === item.id);
+-          const weight = Number(dispatch?.shipmentWeights?.[item.id] ?? (run === 1 ? sr.r1Kg(item) : sr.r2Kg(item)));
+-          if (!(weight > 0)) continue;
+-          const kg = Math.max(0, weight - Number(line?.returnKg || 0) - Number(line?.shortageKg || 0));
+-          addSale(item, 0, kg);
+-        }
+-      }
+-      continue;
+-    }
+-    const lines = new Map((order.dispatch?.lines || []).map((l) => [l.itemId, l]));
+-    for (const it of orderItems) {
+-      if (it.itemStatus === 'CANCELLED' || it.itemStatus === 'OUT_OF_STOCK') continue;
+-      const gross = Number(it.finalAmount ?? Math.round(Number(it.deliveredKg || 0) * Number(it.unitPrice || 0))) || 0;
+-      const l = lines.get(it.id);
+-      const amount = pay.writeOffType === 'GIFT' || pay.writeOffType === 'CONSUMPTION' ? 0 : Math.max(0, gross - Number(l?.returnAmount || 0));
+-      const kg = Math.max(0, Number(it.deliveredKg || 0) - Number(l?.returnKg || 0) - Number(l?.shortageKg || 0));
+-      addSale(it, amount, kg);
+-    }
+-  }
++  require('../dashboard-product-details').salesContributions(db,inRange,()=>{invoices++;},(pay,order,item,amount,kg)=>{
++    const b=bucket(sales,item.productId,{amount:0,kg:0,orders:0});b.amount+=amount;b.kg=r3(b.kg+kg);
++    if(!salesOrderIds.has(item.productId))salesOrderIds.set(item.productId,new Set());
++    const seen=salesOrderIds.get(item.productId);if(!seen.has(order.id)){b.orders++;seen.add(order.id);}
++  });
+   // ۲) سفارش‌ها
+   const orders = new Map(); let orderCount = 0;
+   for (const o of db.orders) {
+diff --git a/lib/routes/orders.js b/lib/routes/orders.js
+index ca51e22..0c54cf8 100644
+--- a/lib/routes/orders.js
++++ b/lib/routes/orders.js
+@@ -1177,6 +1177,20 @@ route('GET', '/api/warehouse/today-stats', { roles: ['admin', 'warehouse'] }, ()
+   deliveredTotals.products = deliveredByProduct.length;
+   return { status: 200, body: { date: day, totals, byProduct, deliveredTotals, deliveredByProduct } };
+ });
++// Read-only drill-down for the same current-business-day table.
++route('GET','/api/warehouse/today-stats/product-orders',{roles:['admin','warehouse']},ctx=>{
++ const productId=String(ctx.query.get('productId')||'');
++ if(!productId||productId.length>128)fail(400,'محصول معتبر نیست.');
++ const day=businessToday(),requested=String(ctx.query.get('day')||'');
++ if(requested!==day)fail(409,'روز کاری تغییر کرده است؛ ابتدا آمار را دوباره دریافت کنید.');
++ return {body:require('../warehouse-product-orders').productOrders(store.get(),{productId,from:day,to:day,dayOf:businessDayOf,mode:'today'})};
++});
++route('GET','/api/warehouse/today-stats/incoming-product-orders',{roles:['admin','warehouse']},ctx=>{
++ const productId=String(ctx.query.get('productId')||''),day=businessToday();
++ if(!productId||productId.length>128)fail(400,'محصول معتبر نیست.');
++ if(String(ctx.query.get('day')||'')!==day)fail(409,'روز کاری تغییر کرده است؛ ابتدا آمار را دوباره دریافت کنید.');
++ return {body:require('../dashboard-product-details').orderDetails(store.get(),{productId,from:day,to:day,dayOf:businessDayOf,mode:'incoming'})};
++});
+ route('GET', '/api/warehouse/history', { roles: ['admin', 'warehouse'] }, (ctx) => {
+   const db = store.get();
+   let from = String(ctx.query.get('from') || ''); let to = String(ctx.query.get('to') || '');
+diff --git a/lib/warehouse-incoming-today.js b/lib/warehouse-incoming-today.js
+index 7c2d708..7f3d32d 100644
+--- a/lib/warehouse-incoming-today.js
++++ b/lib/warehouse-incoming-today.js
+@@ -3,13 +3,13 @@
+ // current business day. Quantities of different units are never combined.
+ const {eventDay}=require('./business-day');
+ const ENTERED_STATUSES = new Set(['WAREHOUSE_PENDING','WAREHOUSE_PREPARING','SETTLEMENT_PENDING','SETTLED','EXITED','RETURNED_TO_SALES','DELIVERED','CLOSED','OUT_OF_STOCK']);
++function enteredToday(o,db,day){return ENTERED_STATUSES.has(o.status)&&eventDay(o.activatedAt||o.createdAt,db.meta?.businessDayActivatedAt)===day;}
+ function incomingToday(db,day,{orderTypes}={}){
+  const totals={orders:0,items:0,products:0,pending:0,preparing:0,done:0,units:{}};
+  const products=new Map((db.products||[]).map(p=>[p.id,p]));
+  const selected=new Map();
+  for(const o of db.orders||[]){
+-  if(!ENTERED_STATUSES.has(o.status)||(orderTypes&&!orderTypes.includes(o.orderType)))continue;
+-  if(eventDay(o.activatedAt||o.createdAt,db.meta?.businessDayActivatedAt)!==day)continue;
++  if(!enteredToday(o,db,day)||(orderTypes&&!orderTypes.includes(o.orderType)))continue;
+   selected.set(o.id,o);totals.orders++;
+   if(o.status==='WAREHOUSE_PENDING')totals.pending++;else if(o.status==='WAREHOUSE_PREPARING')totals.preparing++;else totals.done++;
+  }
+@@ -36,4 +36,4 @@ function incomingToday(db,day,{orderTypes}={}){
+  const byProduct=[...groups.values()].sort((a,b)=>Number(b.units['کیلوگرم']||0)-Number(a.units['کیلوگرم']||0)||b.orders-a.orders||a.productName.localeCompare(b.productName,'fa'));
+  return {date:day,totals,byProduct};
+ }
+-module.exports={incomingToday};
++module.exports={incomingToday,enteredToday};
+diff --git a/public/app.js b/public/app.js
+index c775799..b695359 100644
+--- a/public/app.js
++++ b/public/app.js
+@@ -3320,7 +3320,7 @@ function whDashProductRowHtml(p,i,kind){
+   const key=`${kind}:${whDashProductKey(p,i)}`;
+   const values=kind==='orders'?[p.productName,p.quickCode,whDashUnitsPlain(p.units),Number(p.orders||0),Number(p.lines||0)]:[p.productName,p.quickCode,Number(p.deliveredKg||0),Number(p.orders||0),Number(p.outOfStock||0)];
+   const signature=esc(JSON.stringify(values));
+-  const product=kind==='orders'?`<button type="button" class="wh-dash-product-link" data-wh-dash-product data-cartable="incoming" data-role-page="warehouse">${whDashProductLabelHtml(p)}</button>`:`<span class="wh-dash-product-name" data-wh-dash-product>${whDashProductLabelHtml(p)}</span>`;
++  const product=kind==='orders'?`<button type="button" class="wh-dash-product-link" data-wh-dash-product data-wh-incoming-product="${esc(p.productId||'')}" data-product-name="${esc(p.productName||'—')}">${whDashProductLabelHtml(p)}</button>`:`<button type="button" class="wh-dash-product-link" data-wh-dash-product data-wh-delivered-product="${esc(p.productId||'')}" data-product-name="${esc(p.productName||'—')}">${whDashProductLabelHtml(p)}</button>`;
+   const cells=kind==='orders'
+     ?`<td class="wh-dash-rank-cell">${fa(i+1)}</td><td>${product}</td><td>${whDashUnitsText(p.units)}</td><td>${qty(p.orders||0)}</td><td>${qty(p.lines||0)}</td>`
+     :`<td class="wh-dash-rank-cell">${fa(i+1)}</td><td>${product}</td><td>${qty(p.deliveredKg||0)} کیلوگرم</td><td>${qty(p.orders||0)}</td><td>${p.outOfStock?qty(p.outOfStock):'—'}</td>`;
+@@ -3355,12 +3355,12 @@ function whDashLiveBodyHtml(s){
+     </div>
+     <div class="wh-dash-tables">
+       <section class="wh-dash-table-card" aria-label="سفارش‌های امروز به تفکیک محصول">
+-        <header class="wh-dash-table-heading"><div><h4>سفارش‌های امروز به تفکیک محصول</h4><p>۱۰ محصول پرفروش در این نما؛ کلیک روی نام محصول، صف سفارش‌های ورودی را باز می‌کند.</p></div><span data-wh-dash-order-count>${qty(prods.length)} محصول</span></header>
++        <header class="wh-dash-table-heading"><div><h4>سفارش‌های امروز به تفکیک محصول</h4><p>۱۰ محصول پرفروش در این نما؛ برای دیدن سفارش‌های هر محصول روی نام آن بزنید.</p></div><span data-wh-dash-order-count>${qty(prods.length)} محصول</span></header>
+         ${whDashProductTableHtml(top,'orders',true)}
+         <button type="button" class="wh-dash-all-products" data-wh-dash-all-orders ${prods.length>10?'':'hidden'}>مشاهدهٔ همهٔ ${qty(prods.length)} محصول</button>
+       </section>
+       <section class="wh-dash-table-card wh-dash-delivered-card" aria-label="محصولات تحویل‌شدهٔ امروز">
+-        <header class="wh-dash-table-heading"><div><h4>محصولات تحویل‌شدهٔ امروز</h4><p>مقدار نهایی ثبت‌شده در انبار، به تفکیک محصول</p></div><span data-wh-dash-delivered-count>${qty(dt.products||delivered.length)} محصول</span></header>
++        <header class="wh-dash-table-heading"><div><h4>محصولات تحویل‌شدهٔ امروز</h4><p>مقدار نهایی ثبت‌شده در انبار؛ برای دیدن سفارش‌ها روی نام محصول بزنید.</p></div><span data-wh-dash-delivered-count>${qty(dt.products||delivered.length)} محصول</span></header>
+         ${whDashProductTableHtml(delivered,'delivered',true)}
+         <div class="wh-dash-delivered-total">جمع وزن تحویلی: <b data-wh-dash-delivered-total>${qty(dt.deliveredKg||0)} کیلوگرم</b> <span>در <b data-wh-dash-delivered-orders>${qty(dt.orders||0)}</b> سفارش</span></div>
+       </section>
+@@ -3377,7 +3377,7 @@ function whDashUpdateRows(tbody,products,kind){
+     const values=kind==='orders'?[p.productName,p.quickCode,whDashUnitsPlain(p.units),Number(p.orders||0),Number(p.lines||0)]:[p.productName,p.quickCode,Number(p.deliveredKg||0),Number(p.orders||0),Number(p.outOfStock||0)];
+     const signature=JSON.stringify(values);
+     if(row.dataset.whDashSignature!==signature){
+-      row.querySelector('[data-wh-dash-product]').innerHTML=whDashProductLabelHtml(p);
++      const label=row.querySelector('[data-wh-dash-product]');label.innerHTML=whDashProductLabelHtml(p);label.dataset.productName=p.productName||'—';
+       if(kind==='orders'){
+         row.children[2].textContent=whDashUnitsPlain(p.units);row.children[3].textContent=qty(p.orders||0);row.children[4].textContent=qty(p.lines||0);
+       }else{
+@@ -3422,6 +3422,44 @@ function openWhDashAllOrders(){
+   openModal('همهٔ محصولات سفارش‌های ورودی امروز',`<div class="wh-dash-all-modal"><p>همهٔ ${qty(products.length)} محصولِ مرتب‌شده بر اساس مقدار سفارش.</p>${whDashProductTableHtml(products,'orders')}</div>`);
+ }
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-wh-dash-all-orders]');if(b){e.preventDefault();openWhDashAllOrders();}});
++// Shared by the warehouse dashboard and the manager's complete product list.
++async function openDeliveredProductOrders(productId,productName,range,back){
++ const token=String(app.deliveredProductSeq=(app.deliveredProductSeq||0)+1);
++ const query=new URLSearchParams({productId,...(range.mode==='today'?{day:range.day}:{from:range.from,to:range.to})});
++ const endpoint=range.mode==='today'?'/api/warehouse/today-stats/product-orders':'/api/dashboard/warehouse-product-orders';
++ openModal('سفارش‌های محصول '+productName,`<div data-delivered-product-detail="${token}" aria-live="polite">در حال دریافت سفارش‌ها…</div>`);
++ try{
++  const data=await api(endpoint+'?'+query.toString()),host=document.querySelector(`[data-delivered-product-detail="${token}"]`);if(!host)return;
++  const rows=(data.rows||[]).map((r,i)=>`<tr><td data-label="ردیف">${fa(i+1)}</td><td data-label="شماره سفارش">${esc(fa(r.orderNo||'—'))}</td><td data-label="مشتری یا فروشگاه">${esc(r.customerName||'—')}</td><td data-label="روز کاری">${esc(fa(r.day||'—'))}</td><td data-label="وزن تحویلی">${qty(r.deliveredKg)} کیلوگرم${r.outOfStock?` <small>(${qty(r.outOfStock)} ناموجود)</small>`:''}</td></tr>`).join('');
++  host.innerHTML=`<p>بازهٔ روز کاری: ${esc(fa(data.from))}${data.from===data.to?'':' تا '+esc(fa(data.to))} • جمع فعلی: <b>${qty(data.totalKg)} کیلوگرم</b> • ${qty(data.rows.length)} سفارش</p><p>مبنا تاریخ پایان کل عملیات انبار است؛ سرویس فروشگاه تا تکمیل کل سفارش در این آمار نمی‌آید.</p><div class="bt-table-wrap"><table class="bt-table"><thead><tr><th>ردیف</th><th>شماره سفارش</th><th>مشتری یا فروشگاه</th><th>روز کاری</th><th>وزن تحویلی</th></tr></thead><tbody>${rows||'<tr><td colspan="5">سفارشی در این بازه یافت نشد.</td></tr>'}</tbody></table></div><div class="modal-actions">${back?'<button type="button" class="btn btn-secondary" data-delivered-detail-back>بازگشت به محصولات</button>':''}<button type="button" class="btn btn-secondary" data-action="close-modal">بستن</button></div>`;
++  host.querySelector('[data-delivered-detail-back]')?.addEventListener('click',back);
++ }catch(err){const host=document.querySelector(`[data-delivered-product-detail="${token}"]`);if(host){host.textContent='دریافت سفارش‌ها ممکن نشد: '+err.message;}}
++}
++document.addEventListener('click',e=>{
++ const b=e.target.closest('[data-wh-delivered-product]');if(!b)return;
++ e.preventDefault();const day=app.whDashData?.date;if(!day){toast('ابتدا آمار را دوباره دریافت کنید.');return;}
++ void openDeliveredProductOrders(b.dataset.whDeliveredProduct,b.dataset.productName||'—',{mode:'today',day});
++});
++async function openRequestedOrSalesProductOrders(productId,productName,range,back){
++ const token=String(app.productDetailSeq=(app.productDetailSeq||0)+1),sales=range.kind==='sales';
++ const query=new URLSearchParams({productId,...(range.mode==='today'?{day:range.day}:{from:range.from,to:range.to,kind:range.kind})});
++ const endpoint=range.mode==='today'?'/api/warehouse/today-stats/incoming-product-orders':'/api/dashboard/product-orders';
++ openModal((sales?'فروش محصول ':'سفارش‌های محصول ')+productName,`<div data-product-orders-detail="${token}" aria-live="polite">در حال دریافت سفارش‌ها…</div>`);
++ try{
++  const data=await api(endpoint+'?'+query.toString()),host=document.querySelector(`[data-product-orders-detail="${token}"]`);if(!host)return;
++  const units=u=>esc(whDashUnitsPlain(u)),formatAmount=n=>new Intl.NumberFormat('fa-IR',{maximumFractionDigits:10}).format(Number(n||0))+' ریال';
++  const rows=(data.rows||[]).map((r,i)=>`<tr><td data-label="ردیف">${fa(i+1)}</td><td data-label="شماره سفارش">${esc(fa(r.orderNo||'—'))}</td><td data-label="مشتری یا فروشگاه">${esc(r.customerName||'—')}</td><td data-label="روز کاری">${esc(fa(r.day||'—'))}</td>${sales?`<td data-label="شماره فاکتور">${esc(fa(r.invoiceNumber||'—'))}${r.run?' · سرویس '+esc(fa(r.run)):''}</td><td data-label="وزن فروش">${qty(r.kg)} کیلوگرم</td><td data-label="مبلغ محصول">${formatAmount(r.amount)}${r.legacyWithoutPriceLines?' <small>(ریز مبلغ موجود نیست)</small>':''}</td>`:`<td data-label="مقدار درخواستی">${units(r.units)}</td>`}</tr>`).join('');
++  const total=sales?`جمع مبلغ محصول: <b>${formatAmount(data.totalAmount)}</b> • وزن: ${qty(data.totalKg)} کیلوگرم • ${qty(data.rows.length)} فاکتور`:`جمع درخواستی: <b>${units(data.units)}</b> • ${qty(data.rows.length)} سفارش`;
++  const note=sales?'مبالغ مطابق ریز نمودار فروش و پیش از تعدیلات کلی فاکتور هستند و لزوماً مبلغ وصولی نیستند؛ در سرویس قدیمیِ فاقد ریز مبلغ، وزن ممکن است موجود و مبلغ صفر باشد.':range.mode==='today'?'مبنای آمار، روز ورود به صف انبار و مقدار درخواستی فعلی است.':'مبنای آمار، روز ثبت سفارش و مقدار درخواستی فعلی است.';
++  host.innerHTML=`<p>بازهٔ روز کاری: ${esc(fa(data.from))}${data.from===data.to?'':' تا '+esc(fa(data.to))} • ${total}</p><p>${note}</p><div class="bt-table-wrap"><table class="bt-table"><thead><tr><th>ردیف</th><th>شماره سفارش</th><th>مشتری یا فروشگاه</th><th>روز کاری</th>${sales?'<th>شماره فاکتور</th><th>وزن فروش</th><th>مبلغ محصول</th>':'<th>مقدار درخواستی</th>'}</tr></thead><tbody>${rows||`<tr><td colspan="${sales?7:5}">سفارشی در این بازه یافت نشد.</td></tr>`}</tbody></table></div><div class="modal-actions">${back?'<button type="button" class="btn btn-secondary" data-product-detail-back>بازگشت به محصولات</button>':''}<button type="button" class="btn btn-secondary" data-action="close-modal">بستن</button></div>`;
++  host.querySelector('[data-product-detail-back]')?.addEventListener('click',back);
++ }catch(err){const host=document.querySelector(`[data-product-orders-detail="${token}"]`);if(host)host.textContent='دریافت سفارش‌ها ممکن نشد: '+err.message;}
++}
++document.addEventListener('click',e=>{
++ const b=e.target.closest('[data-wh-incoming-product]');if(!b)return;e.preventDefault();
++ const day=app.whDashData?.date;if(!day){toast('ابتدا آمار را دوباره دریافت کنید.');return;}
++ const back=b.closest('#modal')?openWhDashAllOrders:null;void openRequestedOrSalesProductOrders(b.dataset.whIncomingProduct,b.dataset.productName||'—',{mode:'today',day,kind:'orders'},back);
++});
+ async function refreshWhDashToday(){
+   const host=$('#whDashLiveBody');if(!host||app.whDashRefreshBusy)return;
+   app.whDashRefreshBusy=true;
+diff --git a/public/index.html b/public/index.html
+index 44a3ec4..8bcdc06 100644
+--- a/public/index.html
++++ b/public/index.html
+@@ -105,8 +105,8 @@
+   <script src="/connection-status.js"></script>
+   <script src="/store-document-group.js?v=4"></script>
+   <script src="/audit-fa.js?v=26"></script>
+-  <script src="/app.js?v=37.50.0.117"></script>
+-  <script src="/ui2.js?v=37.50.0.3.141"></script>
++  <script src="/app.js?v=37.50.0.119"></script>
++  <script src="/ui2.js?v=37.50.0.3.143"></script>
+   <script src="/customers-ui.js?v=6"></script>
+   <script src="/product-excel.js?v=2"></script>
+   <script src="/admin-ui.js?v=37.50.0.16"></script>
+diff --git a/public/ui2.js b/public/ui2.js
+index af08f2e..def8ab3 100644
+--- a/public/ui2.js
++++ b/public/ui2.js
+@@ -3158,9 +3158,12 @@ function dbcOpenDetail(kind){
+     const values=kind==='sales'?[dbcMoney(r.amount),qty(r.kg),qty(r.orders)]
+       :kind==='orders'?[qty(r.orders),qty(r.lines),dbcUnits(r.units)]
+       :[qty(r.kg),qty(r.orders),qty(r.outOfStock)];
+-    return `<tr><td data-label="ردیف">${qty(i+1)}</td><td data-label="محصول">${esc(r.productName||'—')}</td>${values.map((v,j)=>`<td data-label="${esc(headers[j+2])}">${esc(v)}</td>`).join('')}</tr>`;
++    const product=`<button type="button" class="wh-dash-product-link" data-dbc-${kind}-product="${esc(r.productId||'')}" data-product-name="${esc(r.productName||'—')}">${esc(r.productName||'—')}</button>`;
++    return `<tr><td data-label="ردیف">${qty(i+1)}</td><td data-label="محصول">${product}</td>${values.map((v,j)=>`<td data-label="${esc(headers[j+2])}">${esc(v)}</td>`).join('')}</tr>`;
+   }).join('');
+   openModal(titles[kind],`<section class="dbc-detail"><p class="dbc-detail-range">بازهٔ روز کاری: ${range}</p><p class="dbc-detail-summary">${esc(summary)} • ${qty(section.rows.length)} محصول</p><div class="bt-table-wrap"><table class="bt-table dbc-detail-table"><caption class="bt-caption">فهرست کامل محصولات ${esc(titles[kind])}</caption><thead><tr>${headers.map(h=>`<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows||`<tr><td colspan="5">داده‌ای در این بازه نیست.</td></tr>`}</tbody></table></div><div class="modal-actions"><button type="button" class="btn btn-secondary" data-action="close-modal">بستن</button></div></section>`);
++  if(kind==='warehouse')$('#modal').querySelectorAll('[data-dbc-warehouse-product]').forEach(button=>button.addEventListener('click',()=>{void openDeliveredProductOrders(button.dataset.dbcWarehouseProduct,button.dataset.productName||'—',{mode:'manager',from:d.from,to:d.to},()=>dbcOpenDetail('warehouse'));}));
++  else $('#modal').querySelectorAll(`[data-dbc-${kind}-product]`).forEach(button=>button.addEventListener('click',()=>{void openRequestedOrSalesProductOrders(button.getAttribute(`data-dbc-${kind}-product`),button.dataset.productName||'—',{mode:'manager',kind,from:d.from,to:d.to},()=>dbcOpenDetail(kind));}));
+ }
+ async function dbcLoad(){
+   const host=$('#dbCharts'); if(!host) return;
+diff --git a/tests/dashboard-product-charts.test.js b/tests/dashboard-product-charts.test.js
+index 4aeada1..e85be2d 100644
+--- a/tests/dashboard-product-charts.test.js
++++ b/tests/dashboard-product-charts.test.js
+@@ -115,12 +115,21 @@ test('API: آمار محصولات داشبورد — فروش خالص، سفا
+   assert.equal(W.totalKg, 98.5);
+   assert.equal(W.outOfStock, 1);
+   assert.equal(W.rows.find((x) => x.productId === p2.id).outOfStock, 1);
++  const detailUrl=`/api/dashboard/warehouse-product-orders?productId=${p1.id}&from=${r.json.from}&to=${r.json.to}`;
++  const details=await call('GET',detailUrl,{cookie:admin});assert.equal(details.status,200);assert.equal(details.json.totalKg,W.rows.find(x=>x.productId===p1.id).kg);assert.deepEqual(details.json.rows.map(x=>[x.orderNo,x.customerName,x.deliveredKg]),[[o1.orderNo,'مشتری یک',98.5]]);
++  assert.equal((await call('GET',detailUrl,{cookie:wh})).status,403);assert.equal((await call('GET',detailUrl,{cookie:sales})).status,403);assert.equal((await call('GET',detailUrl)).status,401);assert.equal((await call('GET',`/api/dashboard/warehouse-product-orders?productId=${p1.id}&from=2020-01-01&to=2021-01-01`,{cookie:admin})).status,400);
+   // فروش: یک فاکتور، مبلغ 98.5 × 1,000,000
+   assert.equal(r.json.settlements.totals.CASH,50000000);assert.equal(r.json.settlements.totals.CREDIT,48500000);assert.equal(r.json.settlements.totals.POS,0);assert.equal(r.json.settlements.invoices,1);
+   assert.equal(S.invoices, 1);
+   assert.equal(S.totalAmount, 98500000);
+   assert.equal(S.rows[0].productId, p1.id);
+   assert.equal(S.rows[0].kg, 98.5);
++  for(const kind of ['orders','sales']){
++   const url=`/api/dashboard/product-orders?kind=${kind}&productId=${p1.id}&from=${r.json.from}&to=${r.json.to}`,detail=await call('GET',url,{cookie:admin});assert.equal(detail.status,200);
++   if(kind==='orders'){assert.equal(detail.json.rows.length,O.rows[0].orders);assert.deepEqual(detail.json.units,O.rows[0].units);}else{assert.equal(detail.json.rows.length,1);assert.equal(detail.json.totalAmount,S.rows[0].amount);assert.equal(detail.json.totalKg,S.rows[0].kg);assert.equal(detail.json.rows[0].orderNo,o1.orderNo);assert(detail.json.rows[0].invoiceNumber);}
++   assert.equal((await call('GET',url,{cookie:wh})).status,403);assert.equal((await call('GET',url,{cookie:sales})).status,403);assert.equal((await call('GET',url)).status,401);
++  }
++  assert.equal((await call('GET',`/api/dashboard/product-orders?kind=invalid&productId=${p1.id}&from=${r.json.from}&to=${r.json.to}`,{cookie:admin})).status,400);
+   const trend=(await call('GET','/api/dashboard/trends?days=7',{cookie:admin}));assert.equal(trend.status,200);assert.equal(trend.json.period.totalSales,98500000);assert.equal(trend.json.period.totalOrders,2);assert.equal(trend.json.period.points.length,7);assert.equal((await call('GET','/api/dashboard/trends?days=2',{cookie:admin})).status,400);assert.equal((await call('GET','/api/dashboard/trends?days=7&from=2024-02-30&compareFrom=2024-02-01',{cookie:admin})).status,400);assert.equal((await call('GET','/api/dashboard/trends',{cookie:sales})).status,403);assert.equal((await call('GET','/api/dashboard/trends')).status,401);
+   // دسترسی و بازهٔ نامعتبر
+   assert.equal((await call('GET', '/api/dashboard/products?days=999', { cookie: admin })).json.days, 30);
+diff --git a/tests/release-cache-busting.test.js b/tests/release-cache-busting.test.js
+index caa3e7c..ab5c152 100644
+--- a/tests/release-cache-busting.test.js
++++ b/tests/release-cache-busting.test.js
+@@ -7,7 +7,7 @@ const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
+ 
+ test('changed application and document assets have refreshed cache keys on both page shells',()=>{
+  const index=read('public/index.html');
+- for(const [asset,version] of [['app.js','37.50.0.117'],['production-orders.css','1'],['order-history.css','1'],['action-availability.css','3'],['product-excel.js','2'],['admin-ui.js','37.50.0.16'],['audit-fa.js','26'],['theme.css','37.48.6'],['customers-ui.js','6'],['ui2.js','37.50.0.3.141'],['invoice-compact.css','37.3.28'],['design.css','37.48.3'],['bt-table.css','14'],['warehouse-document.css','37.50.7'],['compatibility.css','37.50.0.32'],['dispatch-ui.js','37.50.0.14']])
++ for(const [asset,version] of [['app.js','37.50.0.119'],['production-orders.css','1'],['order-history.css','1'],['action-availability.css','3'],['product-excel.js','2'],['admin-ui.js','37.50.0.16'],['audit-fa.js','26'],['theme.css','37.48.6'],['customers-ui.js','6'],['ui2.js','37.50.0.3.143'],['invoice-compact.css','37.3.28'],['design.css','37.48.3'],['bt-table.css','14'],['warehouse-document.css','37.50.7'],['compatibility.css','37.50.0.32'],['dispatch-ui.js','37.50.0.14']])
+   assert.ok(index.includes(`/${asset}?v=${version}`),`${asset} must use the refreshed cache key`);
+  assert.match(read('public/store-service-print.html'),/store-service-print\.js\?v=12/,'legacy service print loads the current merge selection logic');
+  assert.match(index,/store-document-group\.js\?v=4/);assert.match(read('public/store-service-print.html'),/store-document-group\.js\?v=4/);
+diff --git a/tests/store-service-handover-print-browser.test.js b/tests/store-service-handover-print-browser.test.js
+index df4f54d..1d028e0 100644
+--- a/tests/store-service-handover-print-browser.test.js
++++ b/tests/store-service-handover-print-browser.test.js
+@@ -30,7 +30,10 @@ test('هر سرویس پس از ارسال و تحویل واقعی سند مس
+ 
+  const first=await sendAndPrint(1,'راننده 1',1);await p.locator('iframe[title="سند آماده چاپ"]').evaluate(f=>f.contentWindow.dispatchEvent(new Event('afterprint')));await p.locator('iframe[title="سند آماده چاپ"]').waitFor({state:'detached'});
+  await post(wh,sr+'complete',{itemId:order.items[0].id});await post(wh,sr+'move',{itemId:order.items[1].id});await post(wh,sr+'weights',{run:2,items:[{itemId:order.items[1].id,deliveredKg:4}]});await post(wh,sr+'complete',{itemId:order.items[1].id});
+- await p.locator('[data-action=sr38-back]').click();await p.locator(`[data-action=wh38-start][data-id="${order.id}"]`).click();const second=await sendAndPrint(2,'راننده 2',2);assert.notEqual(first.document.warehouseDocumentNo,second.document.warehouseDocumentNo);assert.equal(first.document.lines.length,1);assert.equal(second.document.lines.length,1);assert.equal(first.document.lines[0].deliveredKg,5);assert.equal(second.document.lines[0].deliveredKg,4);const current=(await (await sales.request.get(base+`/api/orders/${order.id}`)).json()).order;assert(current.storeRunOps.finalizedAt);assert.equal(current.transportHandovers['1'].document.warehouseDocumentNo,first.document.warehouseDocumentNo);assert.equal(current.transportHandovers['2'].document.warehouseDocumentNo,second.document.warehouseDocumentNo);
++ await p.locator('[data-action=sr38-back]').click();await p.locator(`[data-action=wh38-start][data-id="${order.id}"]`).click();const second=await sendAndPrint(2,'راننده 2',2);assert.notEqual(first.document.warehouseDocumentNo,second.document.warehouseDocumentNo);assert.equal(first.document.lines.length,1);assert.equal(second.document.lines.length,1);assert.equal(first.document.lines[0].deliveredKg,5);assert.equal(second.document.lines[0].deliveredKg,4);const current=(await (await sales.request.get(base+`/api/orders/${order.id}`)).json()).order;assert(current.storeRunOps.finalizedAt);
++ const whStats=await (await wh.request.get(base+'/api/warehouse/today-stats')).json(),managerStats=await (await admin.request.get(base+'/api/dashboard/products?days=1')).json();
++ for(const [productId,kg] of [['p01',5],['p02',4]]){const wd=await (await wh.request.get(base+`/api/warehouse/today-stats/product-orders?productId=${productId}&day=${whStats.date}`)).json(),md=await (await admin.request.get(base+`/api/dashboard/warehouse-product-orders?productId=${productId}&from=${managerStats.from}&to=${managerStats.to}`)).json();assert.equal(wd.totalKg,kg);assert.equal(md.totalKg,kg);assert.equal(wd.rows[0].orderNo,order.orderNo);assert.match(wd.rows[0].customerName,/فروشگاه/);assert.equal(md.rows[0].deliveredKg,kg);}
++ assert.equal(current.transportHandovers['1'].document.warehouseDocumentNo,first.document.warehouseDocumentNo);assert.equal(current.transportHandovers['2'].document.warehouseDocumentNo,second.document.warehouseDocumentNo);
+  // Sales can print an exact copy of each warehouse service document, with
+  // that service's driver, number and outgoing weight, but cannot register handover.
+  for(const [run,expected,warehouse] of [[1,'راننده 1',first.document],[2,'راننده 2',second.document]]){
+diff --git a/tests/warehouse-today-stats.test.js b/tests/warehouse-today-stats.test.js
+index 86d70ef..cc6f505 100644
+--- a/tests/warehouse-today-stats.test.js
++++ b/tests/warehouse-today-stats.test.js
+@@ -119,6 +119,11 @@ test('API: آمار امروز انبار — ورودی امروز با هر و
+   const delivered1=deliveredByProduct.find((x)=>x.productId===p1.id),delivered2=deliveredByProduct.find((x)=>x.productId===p2.id);
+   assert.deepEqual([delivered1.orders,delivered1.lines,delivered1.deliveredKg,delivered1.outOfStock],[1,1,90,0]);
+   assert.deepEqual([delivered2.orders,delivered2.lines,delivered2.deliveredKg,delivered2.outOfStock],[1,1,0,1]);
++  const detailUrl=`/api/warehouse/today-stats/product-orders?productId=${encodeURIComponent(p1.id)}&day=${r.json.date}`;
++  const detail=await call('GET',detailUrl,{cookie:wh});assert.equal(detail.status,200);assert.equal(detail.json.totalKg,delivered1.deliveredKg);assert.deepEqual(detail.json.rows.map(x=>[x.orderNo,x.customerName,x.deliveredKg]),[[o1.orderNo,'مشتری یک',90]]);
++  const oos=await call('GET',`/api/warehouse/today-stats/product-orders?productId=${p2.id}&day=${r.json.date}`,{cookie:wh});assert.equal(oos.json.rows[0].outOfStock,1);assert.equal(oos.json.totalKg,0);
++  assert.equal((await call('GET',detailUrl,{cookie:sales})).status,403);assert.equal((await call('GET',detailUrl)).status,401);assert.equal((await call('GET',`/api/warehouse/today-stats/product-orders?productId=${p1.id}&day=2000-01-01`,{cookie:wh})).status,409);
++  const incomingUrl=`/api/warehouse/today-stats/incoming-product-orders?productId=${p1.id}&day=${r.json.date}`,incoming=await call('GET',incomingUrl,{cookie:wh});assert.equal(incoming.status,200);assert.equal(incoming.json.rows.length,2);assert.deepEqual(incoming.json.units,r1.units);assert.equal((await call('GET',incomingUrl,{cookie:sales})).status,403);assert.equal((await call('GET',`/api/warehouse/today-stats/incoming-product-orders?productId=${p1.id}&day=2000-01-01`,{cookie:wh})).status,409);
+   // مدیر هم می‌تواند ببیند (کارتابل انبار نزد مدیر)
+   assert.equal((await call('GET','/api/warehouse/today-stats',{cookie:admin})).status,200);
+ });
+diff --git a/ui-src/app/07-dashboard-history.js b/ui-src/app/07-dashboard-history.js
+index d271a51..ce90cab 100644
+--- a/ui-src/app/07-dashboard-history.js
++++ b/ui-src/app/07-dashboard-history.js
+@@ -6,7 +6,7 @@ function whDashProductRowHtml(p,i,kind){
+   const key=`${kind}:${whDashProductKey(p,i)}`;
+   const values=kind==='orders'?[p.productName,p.quickCode,whDashUnitsPlain(p.units),Number(p.orders||0),Number(p.lines||0)]:[p.productName,p.quickCode,Number(p.deliveredKg||0),Number(p.orders||0),Number(p.outOfStock||0)];
+   const signature=esc(JSON.stringify(values));
+-  const product=kind==='orders'?`<button type="button" class="wh-dash-product-link" data-wh-dash-product data-cartable="incoming" data-role-page="warehouse">${whDashProductLabelHtml(p)}</button>`:`<span class="wh-dash-product-name" data-wh-dash-product>${whDashProductLabelHtml(p)}</span>`;
++  const product=kind==='orders'?`<button type="button" class="wh-dash-product-link" data-wh-dash-product data-wh-incoming-product="${esc(p.productId||'')}" data-product-name="${esc(p.productName||'—')}">${whDashProductLabelHtml(p)}</button>`:`<button type="button" class="wh-dash-product-link" data-wh-dash-product data-wh-delivered-product="${esc(p.productId||'')}" data-product-name="${esc(p.productName||'—')}">${whDashProductLabelHtml(p)}</button>`;
+   const cells=kind==='orders'
+     ?`<td class="wh-dash-rank-cell">${fa(i+1)}</td><td>${product}</td><td>${whDashUnitsText(p.units)}</td><td>${qty(p.orders||0)}</td><td>${qty(p.lines||0)}</td>`
+     :`<td class="wh-dash-rank-cell">${fa(i+1)}</td><td>${product}</td><td>${qty(p.deliveredKg||0)} کیلوگرم</td><td>${qty(p.orders||0)}</td><td>${p.outOfStock?qty(p.outOfStock):'—'}</td>`;
+@@ -41,12 +41,12 @@ function whDashLiveBodyHtml(s){
+     </div>
+     <div class="wh-dash-tables">
+       <section class="wh-dash-table-card" aria-label="سفارش‌های امروز به تفکیک محصول">
+-        <header class="wh-dash-table-heading"><div><h4>سفارش‌های امروز به تفکیک محصول</h4><p>۱۰ محصول پرفروش در این نما؛ کلیک روی نام محصول، صف سفارش‌های ورودی را باز می‌کند.</p></div><span data-wh-dash-order-count>${qty(prods.length)} محصول</span></header>
++        <header class="wh-dash-table-heading"><div><h4>سفارش‌های امروز به تفکیک محصول</h4><p>۱۰ محصول پرفروش در این نما؛ برای دیدن سفارش‌های هر محصول روی نام آن بزنید.</p></div><span data-wh-dash-order-count>${qty(prods.length)} محصول</span></header>
+         ${whDashProductTableHtml(top,'orders',true)}
+         <button type="button" class="wh-dash-all-products" data-wh-dash-all-orders ${prods.length>10?'':'hidden'}>مشاهدهٔ همهٔ ${qty(prods.length)} محصول</button>
+       </section>
+       <section class="wh-dash-table-card wh-dash-delivered-card" aria-label="محصولات تحویل‌شدهٔ امروز">
+-        <header class="wh-dash-table-heading"><div><h4>محصولات تحویل‌شدهٔ امروز</h4><p>مقدار نهایی ثبت‌شده در انبار، به تفکیک محصول</p></div><span data-wh-dash-delivered-count>${qty(dt.products||delivered.length)} محصول</span></header>
++        <header class="wh-dash-table-heading"><div><h4>محصولات تحویل‌شدهٔ امروز</h4><p>مقدار نهایی ثبت‌شده در انبار؛ برای دیدن سفارش‌ها روی نام محصول بزنید.</p></div><span data-wh-dash-delivered-count>${qty(dt.products||delivered.length)} محصول</span></header>
+         ${whDashProductTableHtml(delivered,'delivered',true)}
+         <div class="wh-dash-delivered-total">جمع وزن تحویلی: <b data-wh-dash-delivered-total>${qty(dt.deliveredKg||0)} کیلوگرم</b> <span>در <b data-wh-dash-delivered-orders>${qty(dt.orders||0)}</b> سفارش</span></div>
+       </section>
+@@ -63,7 +63,7 @@ function whDashUpdateRows(tbody,products,kind){
+     const values=kind==='orders'?[p.productName,p.quickCode,whDashUnitsPlain(p.units),Number(p.orders||0),Number(p.lines||0)]:[p.productName,p.quickCode,Number(p.deliveredKg||0),Number(p.orders||0),Number(p.outOfStock||0)];
+     const signature=JSON.stringify(values);
+     if(row.dataset.whDashSignature!==signature){
+-      row.querySelector('[data-wh-dash-product]').innerHTML=whDashProductLabelHtml(p);
++      const label=row.querySelector('[data-wh-dash-product]');label.innerHTML=whDashProductLabelHtml(p);label.dataset.productName=p.productName||'—';
+       if(kind==='orders'){
+         row.children[2].textContent=whDashUnitsPlain(p.units);row.children[3].textContent=qty(p.orders||0);row.children[4].textContent=qty(p.lines||0);
+       }else{
+@@ -108,6 +108,44 @@ function openWhDashAllOrders(){
+   openModal('همهٔ محصولات سفارش‌های ورودی امروز',`<div class="wh-dash-all-modal"><p>همهٔ ${qty(products.length)} محصولِ مرتب‌شده بر اساس مقدار سفارش.</p>${whDashProductTableHtml(products,'orders')}</div>`);
+ }
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-wh-dash-all-orders]');if(b){e.preventDefault();openWhDashAllOrders();}});
++// Shared by the warehouse dashboard and the manager's complete product list.
++async function openDeliveredProductOrders(productId,productName,range,back){
++ const token=String(app.deliveredProductSeq=(app.deliveredProductSeq||0)+1);
++ const query=new URLSearchParams({productId,...(range.mode==='today'?{day:range.day}:{from:range.from,to:range.to})});
++ const endpoint=range.mode==='today'?'/api/warehouse/today-stats/product-orders':'/api/dashboard/warehouse-product-orders';
++ openModal('سفارش‌های محصول '+productName,`<div data-delivered-product-detail="${token}" aria-live="polite">در حال دریافت سفارش‌ها…</div>`);
++ try{
++  const data=await api(endpoint+'?'+query.toString()),host=document.querySelector(`[data-delivered-product-detail="${token}"]`);if(!host)return;
++  const rows=(data.rows||[]).map((r,i)=>`<tr><td data-label="ردیف">${fa(i+1)}</td><td data-label="شماره سفارش">${esc(fa(r.orderNo||'—'))}</td><td data-label="مشتری یا فروشگاه">${esc(r.customerName||'—')}</td><td data-label="روز کاری">${esc(fa(r.day||'—'))}</td><td data-label="وزن تحویلی">${qty(r.deliveredKg)} کیلوگرم${r.outOfStock?` <small>(${qty(r.outOfStock)} ناموجود)</small>`:''}</td></tr>`).join('');
++  host.innerHTML=`<p>بازهٔ روز کاری: ${esc(fa(data.from))}${data.from===data.to?'':' تا '+esc(fa(data.to))} • جمع فعلی: <b>${qty(data.totalKg)} کیلوگرم</b> • ${qty(data.rows.length)} سفارش</p><p>مبنا تاریخ پایان کل عملیات انبار است؛ سرویس فروشگاه تا تکمیل کل سفارش در این آمار نمی‌آید.</p><div class="bt-table-wrap"><table class="bt-table"><thead><tr><th>ردیف</th><th>شماره سفارش</th><th>مشتری یا فروشگاه</th><th>روز کاری</th><th>وزن تحویلی</th></tr></thead><tbody>${rows||'<tr><td colspan="5">سفارشی در این بازه یافت نشد.</td></tr>'}</tbody></table></div><div class="modal-actions">${back?'<button type="button" class="btn btn-secondary" data-delivered-detail-back>بازگشت به محصولات</button>':''}<button type="button" class="btn btn-secondary" data-action="close-modal">بستن</button></div>`;
++  host.querySelector('[data-delivered-detail-back]')?.addEventListener('click',back);
++ }catch(err){const host=document.querySelector(`[data-delivered-product-detail="${token}"]`);if(host){host.textContent='دریافت سفارش‌ها ممکن نشد: '+err.message;}}
++}
++document.addEventListener('click',e=>{
++ const b=e.target.closest('[data-wh-delivered-product]');if(!b)return;
++ e.preventDefault();const day=app.whDashData?.date;if(!day){toast('ابتدا آمار را دوباره دریافت کنید.');return;}
++ void openDeliveredProductOrders(b.dataset.whDeliveredProduct,b.dataset.productName||'—',{mode:'today',day});
++});
++async function openRequestedOrSalesProductOrders(productId,productName,range,back){
++ const token=String(app.productDetailSeq=(app.productDetailSeq||0)+1),sales=range.kind==='sales';
++ const query=new URLSearchParams({productId,...(range.mode==='today'?{day:range.day}:{from:range.from,to:range.to,kind:range.kind})});
++ const endpoint=range.mode==='today'?'/api/warehouse/today-stats/incoming-product-orders':'/api/dashboard/product-orders';
++ openModal((sales?'فروش محصول ':'سفارش‌های محصول ')+productName,`<div data-product-orders-detail="${token}" aria-live="polite">در حال دریافت سفارش‌ها…</div>`);
++ try{
++  const data=await api(endpoint+'?'+query.toString()),host=document.querySelector(`[data-product-orders-detail="${token}"]`);if(!host)return;
++  const units=u=>esc(whDashUnitsPlain(u)),formatAmount=n=>new Intl.NumberFormat('fa-IR',{maximumFractionDigits:10}).format(Number(n||0))+' ریال';
++  const rows=(data.rows||[]).map((r,i)=>`<tr><td data-label="ردیف">${fa(i+1)}</td><td data-label="شماره سفارش">${esc(fa(r.orderNo||'—'))}</td><td data-label="مشتری یا فروشگاه">${esc(r.customerName||'—')}</td><td data-label="روز کاری">${esc(fa(r.day||'—'))}</td>${sales?`<td data-label="شماره فاکتور">${esc(fa(r.invoiceNumber||'—'))}${r.run?' · سرویس '+esc(fa(r.run)):''}</td><td data-label="وزن فروش">${qty(r.kg)} کیلوگرم</td><td data-label="مبلغ محصول">${formatAmount(r.amount)}${r.legacyWithoutPriceLines?' <small>(ریز مبلغ موجود نیست)</small>':''}</td>`:`<td data-label="مقدار درخواستی">${units(r.units)}</td>`}</tr>`).join('');
++  const total=sales?`جمع مبلغ محصول: <b>${formatAmount(data.totalAmount)}</b> • وزن: ${qty(data.totalKg)} کیلوگرم • ${qty(data.rows.length)} فاکتور`:`جمع درخواستی: <b>${units(data.units)}</b> • ${qty(data.rows.length)} سفارش`;
++  const note=sales?'مبالغ مطابق ریز نمودار فروش و پیش از تعدیلات کلی فاکتور هستند و لزوماً مبلغ وصولی نیستند؛ در سرویس قدیمیِ فاقد ریز مبلغ، وزن ممکن است موجود و مبلغ صفر باشد.':range.mode==='today'?'مبنای آمار، روز ورود به صف انبار و مقدار درخواستی فعلی است.':'مبنای آمار، روز ثبت سفارش و مقدار درخواستی فعلی است.';
++  host.innerHTML=`<p>بازهٔ روز کاری: ${esc(fa(data.from))}${data.from===data.to?'':' تا '+esc(fa(data.to))} • ${total}</p><p>${note}</p><div class="bt-table-wrap"><table class="bt-table"><thead><tr><th>ردیف</th><th>شماره سفارش</th><th>مشتری یا فروشگاه</th><th>روز کاری</th>${sales?'<th>شماره فاکتور</th><th>وزن فروش</th><th>مبلغ محصول</th>':'<th>مقدار درخواستی</th>'}</tr></thead><tbody>${rows||`<tr><td colspan="${sales?7:5}">سفارشی در این بازه یافت نشد.</td></tr>`}</tbody></table></div><div class="modal-actions">${back?'<button type="button" class="btn btn-secondary" data-product-detail-back>بازگشت به محصولات</button>':''}<button type="button" class="btn btn-secondary" data-action="close-modal">بستن</button></div>`;
++  host.querySelector('[data-product-detail-back]')?.addEventListener('click',back);
++ }catch(err){const host=document.querySelector(`[data-product-orders-detail="${token}"]`);if(host)host.textContent='دریافت سفارش‌ها ممکن نشد: '+err.message;}
++}
++document.addEventListener('click',e=>{
++ const b=e.target.closest('[data-wh-incoming-product]');if(!b)return;e.preventDefault();
++ const day=app.whDashData?.date;if(!day){toast('ابتدا آمار را دوباره دریافت کنید.');return;}
++ const back=b.closest('#modal')?openWhDashAllOrders:null;void openRequestedOrSalesProductOrders(b.dataset.whIncomingProduct,b.dataset.productName||'—',{mode:'today',day,kind:'orders'},back);
++});
+ async function refreshWhDashToday(){
+   const host=$('#whDashLiveBody');if(!host||app.whDashRefreshBusy)return;
+   app.whDashRefreshBusy=true;
+diff --git a/ui-src/ui2/07-dashboard-reports.js b/ui-src/ui2/07-dashboard-reports.js
+index ce37e81..c303877 100644
+--- a/ui-src/ui2/07-dashboard-reports.js
++++ b/ui-src/ui2/07-dashboard-reports.js
+@@ -113,9 +113,12 @@ function dbcOpenDetail(kind){
+     const values=kind==='sales'?[dbcMoney(r.amount),qty(r.kg),qty(r.orders)]
+       :kind==='orders'?[qty(r.orders),qty(r.lines),dbcUnits(r.units)]
+       :[qty(r.kg),qty(r.orders),qty(r.outOfStock)];
+-    return `<tr><td data-label="ردیف">${qty(i+1)}</td><td data-label="محصول">${esc(r.productName||'—')}</td>${values.map((v,j)=>`<td data-label="${esc(headers[j+2])}">${esc(v)}</td>`).join('')}</tr>`;
++    const product=`<button type="button" class="wh-dash-product-link" data-dbc-${kind}-product="${esc(r.productId||'')}" data-product-name="${esc(r.productName||'—')}">${esc(r.productName||'—')}</button>`;
++    return `<tr><td data-label="ردیف">${qty(i+1)}</td><td data-label="محصول">${product}</td>${values.map((v,j)=>`<td data-label="${esc(headers[j+2])}">${esc(v)}</td>`).join('')}</tr>`;
+   }).join('');
+   openModal(titles[kind],`<section class="dbc-detail"><p class="dbc-detail-range">بازهٔ روز کاری: ${range}</p><p class="dbc-detail-summary">${esc(summary)} • ${qty(section.rows.length)} محصول</p><div class="bt-table-wrap"><table class="bt-table dbc-detail-table"><caption class="bt-caption">فهرست کامل محصولات ${esc(titles[kind])}</caption><thead><tr>${headers.map(h=>`<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows||`<tr><td colspan="5">داده‌ای در این بازه نیست.</td></tr>`}</tbody></table></div><div class="modal-actions"><button type="button" class="btn btn-secondary" data-action="close-modal">بستن</button></div></section>`);
++  if(kind==='warehouse')$('#modal').querySelectorAll('[data-dbc-warehouse-product]').forEach(button=>button.addEventListener('click',()=>{void openDeliveredProductOrders(button.dataset.dbcWarehouseProduct,button.dataset.productName||'—',{mode:'manager',from:d.from,to:d.to},()=>dbcOpenDetail('warehouse'));}));
++  else $('#modal').querySelectorAll(`[data-dbc-${kind}-product]`).forEach(button=>button.addEventListener('click',()=>{void openRequestedOrSalesProductOrders(button.getAttribute(`data-dbc-${kind}-product`),button.dataset.productName||'—',{mode:'manager',kind,from:d.from,to:d.to},()=>dbcOpenDetail(kind));}));
+ }
+ async function dbcLoad(){
+   const host=$('#dbCharts'); if(!host) return;
